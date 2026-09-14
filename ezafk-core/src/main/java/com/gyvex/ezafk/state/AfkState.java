@@ -17,19 +17,21 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AfkState {
-    public static Set<UUID> afkPlayers = new HashSet<>();
-    private static final Map<UUID, String> originalDisplayNames = new HashMap<>();
-    private static final Map<UUID, Long> afkStartTimes = new HashMap<>();
-    private static final Map<UUID, AfkStatusDetails> afkStatusDetails = new HashMap<>();
-    private static final Map<UUID, AfkActivationMode> activationModes = new HashMap<>();
-    private static final Set<UUID> bypassedPlayers = new HashSet<>();
+    public static Set<UUID> afkPlayers = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private static final Map<UUID, String> originalDisplayNames = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> afkStartTimes = new ConcurrentHashMap<>();
+    private static final Map<UUID, AfkStatusDetails> afkStatusDetails = new ConcurrentHashMap<>();
+    private static final Map<UUID, AfkActivationMode> activationModes = new ConcurrentHashMap<>();
+    private static final Set<UUID> bypassedPlayers = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     public static ToggleResult toggle(EzAfk plugin, Player player) {
         return toggle(plugin, player, true, AfkReason.MANUAL, null);
@@ -297,7 +299,7 @@ public class AfkState {
         activationModes.remove(playerId);
     }
 
-    public static boolean toggleBypass(UUID playerId) {
+    public static synchronized boolean toggleBypass(UUID playerId) {
         if (bypassedPlayers.contains(playerId)) {
             bypassedPlayers.remove(playerId);
             return false;
@@ -359,7 +361,7 @@ public class AfkState {
         return MessageManager.getMessage(path, fallback, placeholders, player);
     }
 
-    private static void applyAfkDisplayName(EzAfk plugin, Player player) {
+    private static synchronized void applyAfkDisplayName(EzAfk plugin, Player player) {
         if (!plugin.getConfig().getBoolean("afk.display-name.enabled")) {
             return;
         }
@@ -400,7 +402,7 @@ public class AfkState {
         player.setDisplayName(combined);
     }
 
-    private static void restoreDisplayName(UUID playerId) {
+    private static synchronized void restoreDisplayName(UUID playerId) {
         String original = originalDisplayNames.remove(playerId);
         if (original == null) {
             return;
