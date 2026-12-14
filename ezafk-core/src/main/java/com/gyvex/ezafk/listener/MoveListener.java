@@ -5,6 +5,7 @@ import com.gyvex.ezafk.manager.AfkZoneManager;
 import com.gyvex.ezafk.manager.MessageManager;
 import com.gyvex.ezafk.state.AfkActivationMode;
 import com.gyvex.ezafk.state.AfkReason;
+import com.gyvex.ezafk.state.ActivityPatterns;
 import com.gyvex.ezafk.state.AfkState;
 import com.gyvex.ezafk.state.LastActiveState;
 import com.gyvex.ezafk.zone.Zone;
@@ -20,18 +21,53 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MoveListener implements Listener {
     private final EzAfk plugin;
-    private final Set<UUID> vehicleBypassHandled = new HashSet<>();
-    private final Set<UUID> infiniteWaterFlowHandled = new HashSet<>();
-    private final Set<UUID> bubbleColumnHandled = new HashSet<>();
+    private static final long SETTINGS_TTL_NANOS = 2_000_000_000L;
+
+    private static final Set<UUID> vehicleBypassHandled = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> infiniteWaterFlowHandled = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> bubbleColumnHandled = ConcurrentHashMap.newKeySet();
     /** Tracks the AFK zone name each player was in after their last position change. */
-    private static final Map<UUID, String> playerZoneCache = new HashMap<>();
+    private static final Map<UUID, String> playerZoneCache = new ConcurrentHashMap<>();
+
+    /** Snapshot of the anti-bypass config so the hot move path avoids repeated config lookups. */
+    private static final class Settings {
+        final boolean antiVehicle;
+        final boolean antiWater;
+        final boolean antiBubble;
+        final boolean flagOnly;
+        final boolean repetitiveMovement;
+        final long repetitiveGraceMs;
+
+        Settings(EzAfk plugin) {
+            antiVehicle = plugin.getConfig().getBoolean("afk.anti.infinite-vehicle");
+            antiWater = plugin.getConfig().getBoolean("afk.anti.infinite-waterflow");
+            antiBubble = plugin.getConfig().getBoolean("afk.anti.bubble-column");
+            flagOnly = plugin.getConfig().getBoolean("afk.anti.flag-only");
+            repetitiveMovement = plugin.getConfig().getBoolean("afk.anti.repetitive-movement");
+            repetitiveGraceMs = Math.max(1L, plugin.getConfig().getLong("afk.anti.repetitive-movement-grace", 30L)) * 1000L;
+        }
+    }
+
+    private volatile Settings settings;
+    private volatile long settingsLoadedAt;
+
+    private Settings settings() {
+        long now = System.nanoTime();
+        Settings current = settings;
+        if (current == null || now - settingsLoadedAt > SETTINGS_TTL_NANOS) {
+            current = new Settings(plugin);
+            settings = current;
+            settingsLoadedAt = now;
+        }
+        return current;
+    }
 
     public MoveListener(EzAfk plugin) {
         this.plugin = plugin;
@@ -42,8 +78,9 @@ public class MoveListener implements Listener {
         Player player = event.getPlayer();
         UUID playerId = player.getUniqueId();
 
-        boolean antiVehicle = this.plugin.getConfig().getBoolean("afk.anti.infinite-vehicle");
-        boolean flagOnly = this.plugin.getConfig().getBoolean("afk.anti.flag-only");
+        Settings cfg = settings();
+        boolean antiVehicle = cfg.antiVehicle;
+        boolean flagOnly = cfg.flagOnly;
 
         if (antiVehicle && player.isInsideVehicle()) {
             if (flagOnly) {
@@ -63,7 +100,7 @@ public class MoveListener implements Listener {
             return;
         }
 
-        boolean antiInfiniteWaterFlow = this.plugin.getConfig().getBoolean("afk.anti.infinite-waterflow");
+        boolean antiInfiniteWaterFlow = cfg.antiWater;
 
         if (antiInfiniteWaterFlow && isInInfiniteWaterFlow(player)) {
             if (flagOnly) {
@@ -80,7 +117,7 @@ public class MoveListener implements Listener {
             return;
         }
 
-        boolean antiBubbleColumn = this.plugin.getConfig().getBoolean("afk.anti.bubble-column");
+        boolean antiBubbleColumn = cfg.antiBubble;
 
         if (antiBubbleColumn && isInBubbleColumn(player)) {
             if (flagOnly) {
@@ -102,10 +139,18 @@ public class MoveListener implements Listener {
             return;
         }
 
-        LastActiveState.update(player);
         checkZoneTransition(player);
         vehicleBypassHandled.remove(playerId);
         infiniteWaterFlowHandled.remove(playerId);
+        bubbleColumnHandled.remove(playerId);
+
+        // Back-and-forth walking, circling or being shuffled around known cells is not activity.
+        if (cfg.repetitiveMovement && event.getTo() != null
+                && !ActivityPatterns.isGenuineMovement(playerId, event.getTo(), System.currentTimeMillis(), cfg.repetitiveGraceMs)) {
+            return;
+        }
+
+        LastActiveState.update(player);
 
         if (AfkState.isAfk(playerId)) {
             AfkState.disable(this.plugin, player);
@@ -141,6 +186,10 @@ public class MoveListener implements Listener {
     /** Called by {@link PlayerQuitListener} to clean up cached zone state. */
     public static void clearZoneState(UUID playerId) {
         playerZoneCache.remove(playerId);
+        vehicleBypassHandled.remove(playerId);
+        infiniteWaterFlowHandled.remove(playerId);
+        bubbleColumnHandled.remove(playerId);
+        ActivityPatterns.forget(playerId);
     }
 
     private void markBypass(Player player, AfkReason reason, String detail) {

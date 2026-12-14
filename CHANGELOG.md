@@ -10,6 +10,15 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 
 ## [Unreleased]
 
+### Added
+- `afk.anti.repetitive-movement` (+ `-grace`): movement through already-visited areas (walk loops, pens, machine shuffling) no longer counts as activity.
+- `afk.anti.repetitive-input` (+ `-threshold`): auto-clicker interactions with a bit-identical view direction no longer count as activity.
+
+### Fixed
+- Bubble-column bypass was only flagged once per player until relog; the flag now resets on real movement.
+- Physical interactions (pressure plates, farmland) no longer count as activity.
+- Anti-bypass state sets no longer leak entries after a player quits; move-path config reads are cached.
+
 ---
 
 ## [3.2.0] - 2026-12-14
