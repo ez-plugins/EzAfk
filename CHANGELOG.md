@@ -10,14 +10,74 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 
 ## [Unreleased]
 
+---
+
+## [3.3.0] - Unreleased
+
+Stronger AFK bypass protection. Two new opt-in detectors catch the most common
+"AFK machines" players use to dodge AFK detection, plus a few fixes to the
+existing anti-bypass checks. The two new detectors are off until you enable them;
+the fixes below apply automatically.
+
 ### Added
-- `afk.anti.repetitive-movement` (+ `-grace`): movement through already-visited areas (walk loops, pens, machine shuffling) no longer counts as activity.
-- `afk.anti.repetitive-input` (+ `-threshold`): auto-clicker interactions with a bit-identical view direction no longer count as activity.
+
+- **Repetitive movement detection** (`afk.anti.repetitive-movement`, default `false`).
+  Stops players from staying "active" by walking back and forth, running in circles,
+  bouncing in a small pen, or being shuffled around by a machine.
+  - The world is divided into small areas (4x4x4 blocks) and EzAfk remembers the last
+    32 areas each player was in.
+  - Walking into an area the player has not been in recently always counts as activity.
+  - Moving through areas the player already visited only counts for
+    `afk.anti.repetitive-movement-grace` seconds (default `30`) after the last new area.
+    After that the player is treated as inactive and can go AFK (or be kicked) as usual.
+  - Chatting, commands, clicking and other activity still count on their own, so a
+    player who is genuinely building or fighting in one spot is not affected.
+- **Repetitive input detection** (`afk.anti.repetitive-input`, default `false`).
+  Stops auto-clickers and macros. A real hand cannot repeat clicks with a perfectly
+  identical view direction, so once a player has clicked
+  `afk.anti.repetitive-input-threshold` times in a row (default `30`, minimum `5`)
+  without moving their view at all, further clicks stop counting as activity. Moving
+  the mouse even slightly resets the count.
+
+New options in `config.yml` under `afk.anti`:
+
+```yaml
+afk:
+  anti:
+    repetitive-movement: false
+    repetitive-movement-grace: 30    # seconds
+    repetitive-input: false
+    repetitive-input-threshold: 30   # identical clicks in a row
+```
+
+If your existing `config.yml` does not have these lines, add them. When they are
+missing, both detectors stay off.
+
+### Changed
+
+- Stepping on pressure plates or trampling farmland no longer counts as player activity,
+  since it can be triggered without the player doing anything.
+- Anti-bypass settings are now read from a short-lived cache instead of on every
+  movement event, which reduces work on busy servers. Config changes (for example after
+  `/afk reload`) apply within about two seconds.
 
 ### Fixed
-- Bubble-column bypass was only flagged once per player until relog; the flag now resets on real movement.
-- Physical interactions (pressure plates, farmland) no longer count as activity.
-- Anti-bypass state sets no longer leak entries after a player quits; move-path config reads are cached.
+
+- **Bubble column bypass** (`afk.anti.bubble-column`): a player was only detected the
+  first time. After that they could keep using bubble columns until they relogged.
+  They are now detected every time.
+- A small memory leak: some per-player anti-bypass tracking was never cleared when a
+  player left the server.
+
+### Notes for server owners
+
+- Both new detectors are performance friendly: each player uses a small fixed amount of
+  memory, and each movement or click costs only a few simple checks.
+- Suggested starting point: enable both, keep the defaults, and raise
+  `repetitive-movement-grace` if players in busy hubs or build areas report being
+  marked AFK too early.
+- Players with `ezafk.bypass` (or on the bypass whitelist) are never marked AFK, so
+  these detectors do not affect them.
 
 ---
 
