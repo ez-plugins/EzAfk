@@ -8,6 +8,7 @@ import com.gyvex.ezafk.listener.PlayerActivityListener;
 import com.gyvex.ezafk.listener.PlayerQuitListener;
 import com.gyvex.ezafk.listener.AfkPlayerActionsGUI;
 import com.gyvex.ezafk.listener.AfkPlayerOverviewGUI;
+import com.gyvex.ezafk.gui.ParticleSelectorGui;
 import com.gyvex.ezafk.integration.EconomyIntegration;
 import com.gyvex.ezafk.integration.MetricsIntegration;
 import com.gyvex.ezafk.integration.PlaceholderApiIntegration;
@@ -97,6 +98,7 @@ public class Bootstrap {
         // Storage repository is initialized during Registry.init(); on reload the command will refresh it.
         AfkTimeManager.load(plugin);
         BypassListManager.load(plugin);
+        Registry.get().reloadParticles();
 
         if (plugin.getConfig().getBoolean("economy.enabled", false)) {
             economyServiceListener = new EconomyServiceListener();
@@ -111,6 +113,7 @@ public class Bootstrap {
         registerListener(new PlayerActivityListener());
         registerListener(new AfkPlayerOverviewGUI());
         registerListener(new AfkPlayerActionsGUI());
+        registerListener(new ParticleSelectorGui());
         registerListener(new PlayerQuitListener());
 
         // Register Simple Voice Chat AFK listener

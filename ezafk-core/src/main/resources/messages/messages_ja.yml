@@ -107,3 +107,14 @@ afkzone:
     success: "&a%player% の報酬回数をリセットしました。"
     zone:
       success: "&a%player% の %zone% における報酬回数をリセットしました。"
+particles:
+  player-only: "&cこのコマンドはプレイヤーのみ使用できます。"
+  no-permission: "&cAFKパーティクルを選択する権限がありません。"
+  disabled: "&cこのサーバーではAFKパーティクルの選択が無効です。"
+  selected: "&aAFKパーティクル効果が &e%effect%&a に変更されました。"
+  locked: "&c%effect% エフェクトはまだ解放されていません。"
+  gui:
+    title: "&8AFKパーティクル"
+    locked: "&cロック中"
+    selected: "&a選択中"
+    click-to-select: "&eクリックして選択"

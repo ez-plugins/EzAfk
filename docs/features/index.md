@@ -17,6 +17,7 @@ Each page below explains what the feature does, shows the exact configuration sn
 | [AFK Kick](afk-kick) | Remove inactive players after a configurable timeout |
 | [AFK Kick Warnings](../afk-kick-warnings) | Multi-stage countdown messages before a kick |
 | [In-Game GUI](gui) | Staff overview panel with one-click player actions |
+| [AFK Particles](particles) | Player-selectable, permission-gated AFK particle effects |
 | [AFK Zones](afk-zones) | Coordinate-based regions with custom AFK rules and rewards |
 | [Economy Costs](economy-costs) | Charge players via Vault when they go or stay AFK |
 | [AFK Time & Leaderboard](leaderboard) | Per-player AFK tracking and `/afk top` leaderboard |

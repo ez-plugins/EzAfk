@@ -1,0 +1,100 @@
+# AFK particle effects for EzAfk.
+#
+# Players choose one of these effects with /afk particles (permission: ezafk.particles).
+# The chosen effect is played when the player goes AFK. Players who have not chosen one
+# (or who no longer have permission for their choice) get the global default effect, set
+# in config.yml under afk.animation.default-particle.
+#
+# Each effect supports:
+#   display-name  Name shown in the GUI (color codes / MiniMessage supported).
+#   description   Optional lore lines shown under the name.
+#   particle      Bukkit particle name (e.g. HEART, FLAME, NOTE, END_ROD). Legacy names
+#                 such as VILLAGER_HAPPY also work. Particles that need extra data
+#                 (DUST, BLOCK, ...) are not supported. Two reserved values exist:
+#                   CLASSIC - the original EzAfk animation (villager sparkles, wood
+#                             chips and cherry leaves).
+#                   NONE    - no particles at all.
+#   permission    Permission node required to use the effect. Leave empty ("") for
+#                 everyone. Locked effects are shown to players but cannot be selected,
+#                 which makes it easy to sell/unlock them via LuckPerms, shops, etc.
+#   priority      Higher numbers are listed first in the GUI. Ties are sorted by id.
+#   icon          Material shown in the GUI (falls back to NETHER_STAR when invalid).
+#   count         Number of particles spawned (1-500).
+#   spread        Random spread on each axis, in blocks.
+#   speed         Particle speed / extra value.
+#   y-offset      Height above the player's feet where particles are spawned.
+#
+# Effect ids (the keys below) are stored per player. Do not rename an id that players
+# already use, or those players fall back to the default effect.
+# If this file has no valid effects, the classic effect is used.
+
+gui:
+  # Material shown in place of the icon for effects the player has not unlocked.
+  locked-material: BARRIER
+
+effects:
+  classic:
+    display-name: "&aClassic"
+    description:
+      - "&7The original AFK animation."
+    particle: CLASSIC
+    permission: ""
+    priority: 100
+    icon: OAK_LOG
+  none:
+    display-name: "&7No particles"
+    description:
+      - "&7Don't show any particles when you go AFK."
+    particle: NONE
+    permission: ""
+    priority: 90
+    icon: STRUCTURE_VOID
+  hearts:
+    display-name: "&cHearts"
+    description:
+      - "&7A burst of floating hearts."
+    particle: HEART
+    permission: "ezafk.particle.hearts"
+    priority: 80
+    icon: RED_DYE
+    count: 15
+  flames:
+    display-name: "&6Flames"
+    description:
+      - "&7Warm flames flicker around you."
+    particle: FLAME
+    permission: "ezafk.particle.flames"
+    priority: 70
+    icon: BLAZE_POWDER
+    count: 30
+    speed: 0.05
+  notes:
+    display-name: "&dMusic Notes"
+    description:
+      - "&7Notes drift up while you rest."
+    particle: NOTE
+    permission: "ezafk.particle.notes"
+    priority: 60
+    icon: NOTE_BLOCK
+    count: 12
+    y-offset: 1.5
+  enchant:
+    display-name: "&bEnchanted"
+    description:
+      - "&7Glyphs swirl around you."
+    particle: ENCHANT
+    permission: "ezafk.particle.enchant"
+    priority: 50
+    icon: ENCHANTING_TABLE
+    count: 40
+    y-offset: 1.0
+  end-rod:
+    display-name: "&fStardust"
+    description:
+      - "&7Gently glowing sparks."
+    particle: END_ROD
+    permission: "ezafk.particle.end_rod"
+    priority: 40
+    icon: END_ROD
+    count: 25
+    speed: 0.02

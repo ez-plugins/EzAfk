@@ -98,3 +98,14 @@ afkzone:
     success: "&aСброшены счётчики наград для %player%."
     zone:
       success: "&aСброшены счётчики наград для %player% в зоне %zone%."
+particles:
+  player-only: "&cЭту команду могут использовать только игроки."
+  no-permission: "&cУ вас нет прав выбирать AFK-частицы."
+  disabled: "&cВыбор AFK-частиц отключён на этом сервере."
+  selected: "&aВаш эффект AFK-частиц теперь &e%effect%&a."
+  locked: "&cВы не открыли эффект %effect%."
+  gui:
+    title: "&8AFK-частицы"
+    locked: "&cЗаблокировано"
+    selected: "&aВыбрано"
+    click-to-select: "&eНажмите, чтобы выбрать"

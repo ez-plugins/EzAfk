@@ -24,9 +24,11 @@ public class ConfigManager {
     private FileConfiguration messagesConfig;
     private FileConfiguration guiConfig;
     private FileConfiguration mysqlConfig;
+    private FileConfiguration particlesConfig;
     private File messagesFile;
     private File guiFile;
     private File mysqlFile;
+    private File particlesFile;
 
     public ConfigManager(EzAfk plugin) {
         this.plugin = plugin;
@@ -39,6 +41,7 @@ public class ConfigManager {
         reloadGuiConfig();
         saveDefaultMysqlConfig();
         reloadMysqlConfig();
+        reloadParticlesConfig();
         saveDefaultMessages();
         reloadMessages();
         EconomyManager.reset();
@@ -97,6 +100,30 @@ public class ConfigManager {
         }
 
         return mysqlConfig;
+    }
+
+    public FileConfiguration getParticlesConfig() {
+        if (this.particlesConfig == null) {
+            reloadParticlesConfig();
+        }
+
+        return particlesConfig;
+    }
+
+    /**
+     * Loads particles.yml. Unlike gui.yml, defaults are intentionally NOT merged in, so admins can
+     * remove built-in effects without them reappearing on reload.
+     */
+    public void reloadParticlesConfig() {
+        if (particlesFile == null) {
+            particlesFile = new File(plugin.getDataFolder(), "particles.yml");
+        }
+
+        if (!particlesFile.exists()) {
+            plugin.saveResource("particles.yml", false);
+        }
+
+        particlesConfig = YamlConfiguration.loadConfiguration(particlesFile);
     }
 
     public void reloadMessages() {

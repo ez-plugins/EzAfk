@@ -99,3 +99,14 @@ afkzone:
       set: "&a位置2 已设置。使用 /afk zone add <name> 来创建区域。"
     pos-cleared-self: "&a已清除你保存的位置。"
     pos-cleared-target: "&a已为 %player% 清除保存的位置。"
+particles:
+  player-only: "&c只有玩家可以使用此命令。"
+  no-permission: "&c你没有权限选择挂机粒子效果。"
+  disabled: "&c此服务器已禁用挂机粒子效果选择。"
+  selected: "&a你的挂机粒子效果现在是 &e%effect%&a。"
+  locked: "&c你尚未解锁 %effect% 效果。"
+  gui:
+    title: "&8挂机粒子"
+    locked: "&c未解锁"
+    selected: "&a已选择"
+    click-to-select: "&e点击选择"

@@ -140,3 +140,14 @@ afkzone:
       set: "&aPosition 2 set. Use /afk zone add <name> to create the zone."
     pos-cleared-self: "&aCleared your stored positions."
     pos-cleared-target: "&aCleared stored positions for %player%."
+particles:
+  player-only: "&cOnly players can use this command."
+  no-permission: "&cYou don't have permission to choose AFK particles."
+  disabled: "&cChoosing AFK particles is disabled on this server."
+  selected: "&aYour AFK particle effect is now &e%effect%&a."
+  locked: "&cYou haven't unlocked the %effect% effect."
+  gui:
+    title: "&8AFK Particles"
+    locked: "&cLocked"
+    selected: "&aSelected"
+    click-to-select: "&eClick to select"

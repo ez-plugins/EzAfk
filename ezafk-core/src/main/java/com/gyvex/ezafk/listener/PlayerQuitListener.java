@@ -1,5 +1,6 @@
 package com.gyvex.ezafk.listener;
 
+import com.gyvex.ezafk.bootstrap.Registry;
 import com.gyvex.ezafk.manager.AfkZoneRewardManager;
 import com.gyvex.ezafk.manager.EconomyManager;
 import com.gyvex.ezafk.manager.AfkTimeManager;
@@ -20,6 +21,9 @@ public class PlayerQuitListener implements Listener {
         Player player = event.getPlayer();
 
         UUID playerId = player.getUniqueId();
+        if (Registry.get().getParticleManager() != null) {
+            Registry.get().getParticleManager().forget(playerId);
+        }
         AfkTimeManager.flushActiveSessions(java.util.Map.of(playerId, System.currentTimeMillis()));
 
         // Ensure any stored zone positions are cleared when the player quits

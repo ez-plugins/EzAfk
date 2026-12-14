@@ -96,3 +96,14 @@ afkzone:
     success: "&aReiniciadas las cuentas de recompensa para %player%."
     zone:
       success: "&aReiniciadas las cuentas de recompensa para %player% en la zona %zone%."
+particles:
+  player-only: "&cSolo los jugadores pueden usar este comando."
+  no-permission: "&cNo tienes permiso para elegir partículas AFK."
+  disabled: "&cLa elección de partículas AFK está desactivada en este servidor."
+  selected: "&aTu efecto de partículas AFK ahora es &e%effect%&a."
+  locked: "&cNo has desbloqueado el efecto %effect%."
+  gui:
+    title: "&8Partículas AFK"
+    locked: "&cBloqueado"
+    selected: "&aSeleccionado"
+    click-to-select: "&eHaz clic para seleccionar"

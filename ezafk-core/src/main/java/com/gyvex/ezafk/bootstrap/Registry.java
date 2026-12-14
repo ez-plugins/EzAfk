@@ -4,6 +4,7 @@ import com.gyvex.ezafk.EzAfk;
 import com.gyvex.ezafk.compatibility.scheduler.SchedulerAdapter;
 import com.gyvex.ezafk.compatibility.scheduler.SchedulerAdapterFactory;
 import com.gyvex.ezafk.config.ConfigManager;
+import com.gyvex.ezafk.manager.ParticleManager;
 import com.gyvex.ezafk.repository.StorageFactory;
 import com.gyvex.ezafk.repository.StorageRepository;
 import com.gyvex.ezafk.task.TaskManager;
@@ -29,6 +30,7 @@ public class Registry {
     private TaskManager taskManager = null;
     private Bootstrap bootstrap = null;
     private StorageRepository storageRepository;
+    private ParticleManager particleManager;
     private SchedulerAdapter scheduler;
     private VersionAdapter versionAdapter;
     private final ArrayList<Listener> registeredListeners = new ArrayList<>();
@@ -57,6 +59,7 @@ public class Registry {
         this.scheduler = SchedulerAdapterFactory.create(plugin);
         this.versionAdapter = VersionAdapterFactory.create(plugin, this.logger);
         this.bootstrap = new Bootstrap(plugin);
+        this.particleManager = new ParticleManager(this::getStorageRepository, this.logger);
         
         try {
             storageRepository = StorageFactory.create();
@@ -99,6 +102,19 @@ public class Registry {
 
     public com.gyvex.ezafk.repository.StorageRepository getStorageRepository() {
         return storageRepository;
+    }
+
+    public ParticleManager getParticleManager() {
+        return particleManager;
+    }
+
+    /** Re-reads particles.yml and the global particle settings from config.yml. */
+    public void reloadParticles() {
+        if (particleManager == null) return;
+        particleManager.reload(
+                configManager.getParticlesConfig(),
+                plugin.getConfig().getString("afk.animation.default-particle", "classic"),
+                plugin.getConfig().getBoolean("afk.animation.player-selectable", true));
     }
 
     public SchedulerAdapter getScheduler() {

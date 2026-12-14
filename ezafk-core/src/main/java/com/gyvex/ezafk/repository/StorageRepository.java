@@ -12,6 +12,10 @@ public interface StorageRepository {
     void savePlayerAfkTime(UUID player, long seconds);
     void deletePlayer(UUID player);
     long getPlayerAfkTime(UUID player);
+    /** Returns the stored AFK particle effect id for the player, or {@code null} when none was chosen. */
+    String getPlayerParticle(UUID player);
+    /** Persists the player's selected AFK particle effect id. */
+    void savePlayerParticle(UUID player, String effectId);
     void saveAll() throws Exception;
     void shutdown();
 }

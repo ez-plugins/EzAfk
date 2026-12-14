@@ -1,34 +1,21 @@
 package com.gyvex.ezafk.state;
 
-import org.bukkit.Material;
-import org.bukkit.Particle;
+import com.gyvex.ezafk.bootstrap.Registry;
 import com.gyvex.ezafk.compatibility.sound.SoundCompat;
 import com.gyvex.ezafk.compatibility.ParticleCompat;
+import com.gyvex.ezafk.manager.ParticleManager;
+import com.gyvex.ezafk.particle.ParticleSpawner;
+import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 
 public class StateAnimator {
     public static void playAfkEnableAnimation(Player player) {
-        Particle happyVillager = ParticleCompat.getHappyVillager();
-
-        if (happyVillager != null) {
-            player.getWorld().spawnParticle(happyVillager, player.getLocation(), 20, 1, 1, 1, 0.1);
-        }
-
-        Particle blockParticle = ParticleCompat.getBlock();
-        if (blockParticle != null) {
-            try {
-                // createBlockData() is available on MC 1.13+; guarded here as a safety net.
-                Object blockData = Material.OAK_LOG.getClass().getMethod("createBlockData").invoke(Material.OAK_LOG);
-                player.getWorld().spawnParticle(blockParticle, player.getLocation(), 30, 1, 1, 1, 1, blockData);
-            } catch (Exception ignored) {
-                player.getWorld().spawnParticle(blockParticle, player.getLocation(), 30, 1, 1, 1, 1);
-            }
-        }
-
-        Particle cherryLeaves = ParticleCompat.getCherryLeaves();
-
-        if (cherryLeaves != null) {
-            player.getWorld().spawnParticle(cherryLeaves, player.getLocation().add(0, 2, 0), 20, 1, 1, 1, 0.1);
+        // The particle effect is the player's selected one (or the configured default).
+        // With an untouched particles.yml this resolves to "classic", the original animation.
+        ParticleManager particles = Registry.get().getParticleManager();
+        if (particles != null) {
+            particles.resolveEffect(player.getUniqueId(), player::hasPermission)
+                    .ifPresent(effect -> ParticleSpawner.play(player, effect));
         }
 
         SoundCompat.playSound(player, 1.0f, 1.0f, "BLOCK_WOOD_BREAK", "WOOD_BREAK", "DIG_WOOD");

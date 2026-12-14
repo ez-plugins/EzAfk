@@ -106,3 +106,14 @@ afkzone:
     success: "&aBelohnungszähler für %player% zurückgesetzt."
     zone:
       success: "&aBelohnungszähler für %player% in Zone %zone% zurückgesetzt."
+particles:
+  player-only: "&cNur Spieler können diesen Befehl benutzen."
+  no-permission: "&cDu hast keine Berechtigung, AFK-Partikel auszuwählen."
+  disabled: "&cDie Auswahl von AFK-Partikeln ist auf diesem Server deaktiviert."
+  selected: "&aDein AFK-Partikeleffekt ist jetzt &e%effect%&a."
+  locked: "&cDu hast den Effekt %effect% nicht freigeschaltet."
+  gui:
+    title: "&8AFK-Partikel"
+    locked: "&cGesperrt"
+    selected: "&aAusgewählt"
+    click-to-select: "&eKlicken zum Auswählen"

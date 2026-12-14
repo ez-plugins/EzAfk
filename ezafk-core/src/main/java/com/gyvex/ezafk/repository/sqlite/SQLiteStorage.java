@@ -12,6 +12,7 @@ import com.github.ezframework.jaloquent.store.sql.DataSourceJdbcStore;
 import com.github.ezframework.javaquerybuilder.query.sql.SqlDialect;
 import com.gyvex.ezafk.bootstrap.Registry;
 import com.gyvex.ezafk.repository.AfkTimeModel;
+import com.gyvex.ezafk.repository.ParticleChoiceModel;
 import com.gyvex.ezafk.repository.StorageRepository;
 
 import java.util.List;
@@ -29,8 +30,14 @@ public class SQLiteStorage implements StorageRepository {
             "seconds", "INTEGER NOT NULL DEFAULT 0"
     );
 
+    private static final Map<String, String> PARTICLE_COLUMNS = Map.of(
+            "id",     "TEXT PRIMARY KEY",
+            "effect", "VARCHAR(64) NOT NULL DEFAULT ''"
+    );
+
     private DataSourceJdbcStore store;
     private ModelRepository<AfkTimeModel> repo;
+    private ModelRepository<ParticleChoiceModel> particleRepo;
 
     @Override
     public void init() throws Exception {
@@ -44,11 +51,14 @@ public class SQLiteStorage implements StorageRepository {
         JaloquentConfig.setDatabaseSettings(settings);
         store = JaloquentConfig.buildStore();
 
-        new MigrationRunner(store, SqlDialect.SQLITE, List.of(new CreateAfkTimesTable()))
+        new MigrationRunner(store, SqlDialect.SQLITE, List.of(new CreateAfkTimesTable(), new CreateAfkParticlesTable()))
                 .run();
 
         TableRegistry.register(AfkTimeModel.TABLE_PREFIX, "afk_times", TABLE_COLUMNS);
         repo = new ModelRepository<>(store, AfkTimeModel.TABLE_PREFIX, AfkTimeModel.FACTORY,
+                SqlDialect.SQLITE);
+        TableRegistry.register(ParticleChoiceModel.TABLE_PREFIX, "afk_particles", PARTICLE_COLUMNS);
+        particleRepo = new ModelRepository<>(store, ParticleChoiceModel.TABLE_PREFIX, ParticleChoiceModel.FACTORY,
                 SqlDialect.SQLITE);
     }
 
@@ -103,6 +113,32 @@ public class SQLiteStorage implements StorageRepository {
     }
 
     @Override
+    public String getPlayerParticle(UUID player) {
+        if (player == null || store == null || particleRepo == null) return null;
+        try {
+            return particleRepo.find(player.toString())
+                    .map(ParticleChoiceModel::getEffect)
+                    .filter(effect -> !effect.isEmpty())
+                    .orElse(null);
+        } catch (Exception e) {
+            Registry.get().getLogger().warning("SQLite particle read failed: " + e.getMessage());
+            return null;
+        }
+    }
+
+    @Override
+    public void savePlayerParticle(UUID player, String effectId) {
+        if (player == null || effectId == null || store == null || particleRepo == null) return;
+        final ParticleChoiceModel model = new ParticleChoiceModel(player.toString());
+        model.setEffect(effectId);
+        try {
+            particleRepo.save(model);
+        } catch (Exception e) {
+            Registry.get().getLogger().warning("SQLite particle save failed: " + e.getMessage());
+        }
+    }
+
+    @Override
     public void saveAll() {
         // Writes are immediate via repo.save(); nothing to flush.
     }
@@ -133,6 +169,26 @@ public class SQLiteStorage implements StorageRepository {
         @Override
         public void down(Schema schema) throws com.github.ezframework.jaloquent.exception.MigrationException {
             schema.dropIfExists("afk_times");
+        }
+    }
+
+    private static final class CreateAfkParticlesTable implements Migration {
+        @Override
+        public String getId() { return "2026_12_14_001_create_afk_particles"; }
+
+        @Override
+        public void up(Schema schema) throws com.github.ezframework.jaloquent.exception.MigrationException {
+            schema.create("afk_particles", t -> t
+                    .column("id", "TEXT NOT NULL")
+                    .primaryKey("id")
+                    .column("effect", "VARCHAR(64) NOT NULL DEFAULT ''")
+                    .ifNotExists()
+            );
+        }
+
+        @Override
+        public void down(Schema schema) throws com.github.ezframework.jaloquent.exception.MigrationException {
+            schema.dropIfExists("afk_particles");
         }
     }
 }

@@ -2,6 +2,7 @@ package com.gyvex.ezafk.command;
 
 import com.gyvex.ezafk.EzAfk;
 import com.gyvex.ezafk.bootstrap.Registry;
+import com.gyvex.ezafk.gui.ParticleSelectorGui;
 import com.gyvex.ezafk.listener.AfkPlayerActionsGUI;
 import com.gyvex.ezafk.listener.AfkPlayerOverviewGUI;
 import com.gyvex.ezafk.integration.TabIntegration;
@@ -101,6 +102,9 @@ public class EzAfkCommand implements CommandExecutor {
             case "top":
                 handleTop(sender);
                 return true;
+            case "particles":
+                handleParticles(sender);
+                return true;
             case "zone":
                 afkZoneCommand.handleAfkZone(sender, args);
                 return true;
@@ -137,6 +141,7 @@ public class EzAfkCommand implements CommandExecutor {
         } catch (Exception ignored) {}
         AfkPlayerActionsGUI.reloadConfiguredActions();
         BypassListManager.load(plugin);
+        Registry.get().reloadParticles();
         MessageManager.sendMessage(sender, "command.reload.success", "&aConfig reloaded.");
     }
 
@@ -152,6 +157,23 @@ public class EzAfkCommand implements CommandExecutor {
         }
         AfkPlayerOverviewGUI gui = new AfkPlayerOverviewGUI();
         gui.openGUI(player, 1);
+    }
+
+    private void handleParticles(CommandSender sender) {
+        if (!(sender instanceof Player)) {
+            MessageManager.sendMessage(sender, "particles.player-only", "&cOnly players can use this command.");
+            return;
+        }
+        Player player = (Player) sender;
+        if (!player.hasPermission("ezafk.particles")) {
+            MessageManager.sendMessage(sender, "particles.no-permission", "&cYou don't have permission to choose AFK particles.");
+            return;
+        }
+        if (!Registry.get().getParticleManager().isPlayerSelectable()) {
+            MessageManager.sendMessage(sender, "particles.disabled", "&cChoosing AFK particles is disabled on this server.");
+            return;
+        }
+        ParticleSelectorGui.open(player);
     }
 
     private void handleToggle(CommandSender sender, String[] args) {

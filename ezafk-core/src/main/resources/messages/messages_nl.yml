@@ -97,3 +97,14 @@ afkzone:
     success: "&aBeloningsaantallen gereset voor %player%."
     zone:
       success: "&aBeloningsaantallen gereset voor %player% in zone %zone%."
+particles:
+  player-only: "&cAlleen spelers kunnen dit commando gebruiken."
+  no-permission: "&cJe hebt geen toestemming om AFK-deeltjes te kiezen."
+  disabled: "&cHet kiezen van AFK-deeltjes is uitgeschakeld op deze server."
+  selected: "&aJe AFK-deeltjeseffect is nu &e%effect%&a."
+  locked: "&cJe hebt het effect %effect% niet ontgrendeld."
+  gui:
+    title: "&8AFK-deeltjes"
+    locked: "&cVergrendeld"
+    selected: "&aGeselecteerd"
+    click-to-select: "&eKlik om te selecteren"
