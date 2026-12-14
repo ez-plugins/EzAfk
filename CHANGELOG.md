@@ -22,6 +22,13 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 - `particles.*` messages in all shipped languages.
 - Pure-Java unit tests, runnable with `mvn test -Dunit.tests`.
 
+### Changed
+
+- Build against the Paper 26.4 API (`26.4.build.67-alpha`; 26.4 has no stable
+  Paper build yet). No source changes were required.
+- Smoke tests now also cover Paper 26.3, Paper 26.4 (alpha, non-blocking) and
+  Folia 26.3.
+
 ---
 
 ## [3.1.1] - 2026-07-06

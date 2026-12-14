@@ -32,22 +32,32 @@ public final class AfkZoneRewardManager {
 
         long now = System.currentTimeMillis();
 
+        // Players that are no longer AFK must not keep a zone countdown or state.
+        for (UUID trackedId : new HashSet<>(states.keySet())) {
+            if (!AfkState.afkPlayers.contains(trackedId)) {
+                stopAllZoneCountdowns(trackedId);
+            }
+        }
+
         for (UUID playerId : new HashSet<>(AfkState.afkPlayers)) {
             Player player = Bukkit.getPlayer(playerId);
             if (player == null) continue;
 
             Zone zone = AfkZoneManager.getZoneForPlayer(player);
             if (zone == null || !zone.rewardEnabled || zone.rewardIntervalSeconds <= 0 || zone.rewardAmount <= 0.0) {
-                // clear any saved state for this player/zone
-                Map<String, RewardState> m = states.get(playerId);
-                if (m != null && zone != null) {
-                    m.remove(zone.name);
-                    stopZoneCountdown(playerId, zone);
-                }
+                // Player left the zone (or rewards are off here): stop every countdown and drop all state.
+                stopAllZoneCountdowns(playerId);
                 continue;
             }
 
             Map<String, RewardState> playerStates = states.computeIfAbsent(playerId, k -> new HashMap<>());
+            // Moved from another zone into this one: drop the old zone's countdown/state.
+            for (String otherZone : new HashSet<>(playerStates.keySet())) {
+                if (!otherZone.equals(zone.name)) {
+                    playerStates.remove(otherZone);
+                    stopZoneCountdownByName(playerId, otherZone);
+                }
+            }
             RewardState rs = playerStates.get(zone.name);
 
             if (rs == null) {
@@ -292,27 +302,39 @@ public final class AfkZoneRewardManager {
      * Stops the active EzCountdown zone-reward countdown for the given player/zone.
      * Silently ignored when EzCountdown is not installed.
      */
-    private static void stopZoneCountdown(UUID playerId, Zone zone) {
+    private static void stopZoneCountdownByName(UUID playerId, String zoneName) {
         if (!IntegrationManager.hasIntegration("ezcountdown")) return;
         try {
             Integration raw = IntegrationManager.getIntegration("ezcountdown");
             if (!(raw instanceof EzCountdownIntegration)) return;
-            ((EzCountdownIntegration) raw).removeZoneRewardCountdown(playerId, zone.name);
+            ((EzCountdownIntegration) raw).removeZoneRewardCountdown(playerId, zoneName);
         } catch (Throwable ignored) {}
     }
+
+    /**
+     * Stops all countdowns and clears all tracked reward state for every player.
+     * Called on /ezafk reload so state is rebuilt from the new zone configuration.
+     */
+    public static void reset() {
+        for (UUID id : new HashSet<>(states.keySet())) {
+            stopAllZoneCountdowns(id);
+        }
+        states.clear();
+    }
+
 
     /**
      * Stops all active EzCountdown zone-reward countdowns for the given player
      * (e.g. on player quit or global unAFK).
      */
     public static void stopAllZoneCountdowns(UUID playerId) {
+        states.remove(playerId);
         if (!IntegrationManager.hasIntegration("ezcountdown")) return;
         try {
             Integration raw = IntegrationManager.getIntegration("ezcountdown");
             if (!(raw instanceof EzCountdownIntegration)) return;
             ((EzCountdownIntegration) raw).removeAllZoneCountdowns(playerId);
         } catch (Throwable ignored) {}
-        states.remove(playerId);
     }
 
     private static final class RewardState {

@@ -180,6 +180,7 @@ public class AfkState {
         }
 
         EconomyManager.onDisable(playerId);
+        com.gyvex.ezafk.manager.AfkZoneRewardManager.stopAllZoneCountdowns(playerId);
 
         AfkActivationMode mode = activationModes.getOrDefault(playerId, AfkActivationMode.STANDARD);
         clearAfkStart(playerId);
