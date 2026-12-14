@@ -10,6 +10,12 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 
 ## [Unreleased]
 
+---
+
+## [3.2.0] - 2026-12-14
+
+[Modrinth](https://modrinth.com/plugin/ezafk/version/3.2.0)
+
 ### Added
 
 - Configurable, player-selectable AFK particles (#30). New `particles.yml` defines
@@ -28,6 +34,11 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
   Paper build yet). No source changes were required.
 - Smoke tests now also cover Paper 26.3, Paper 26.4 (alpha, non-blocking) and
   Folia 26.3.
+
+### Fixed
+
+- The AFK zone reward countdown (EzCountdown) now stops when the player leaves AFK or
+  the zone, and reward state is cleared on `/ezafk reload` (#54).
 
 ---
 
