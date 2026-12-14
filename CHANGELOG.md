@@ -8,11 +8,7 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 
 ---
 
-## [Unreleased]
-
----
-
-## [3.3.0] - Unreleased
+## [3.3.0] - 2026-12-14
 
 Stronger AFK bypass protection. Two new opt-in detectors catch the most common
 "AFK machines" players use to dodge AFK detection, plus a few fixes to the
