@@ -4,6 +4,7 @@ import com.github.ezframework.jaloquent.model.Model;
 import com.github.ezframework.jaloquent.model.ModelRepository;
 import com.gyvex.ezafk.bootstrap.Registry;
 import com.gyvex.ezafk.repository.AfkTimeModel;
+import com.gyvex.ezafk.repository.ParticleChoiceModel;
 import com.gyvex.ezafk.repository.StorageRepository;
 
 import java.io.File;
@@ -16,6 +17,8 @@ public class YamlStorage implements StorageRepository {
 
     private YamlDataStore store;
     private ModelRepository<AfkTimeModel> repo;
+    private YamlDataStore particleStore;
+    private ModelRepository<ParticleChoiceModel> particleRepo;
 
     @Override
     public void init() throws Exception {
@@ -23,6 +26,8 @@ public class YamlStorage implements StorageRepository {
         if (!dataFolder.exists()) dataFolder.mkdirs();
         store = new YamlDataStore(new File(dataFolder, "afk_times.yml"));
         repo = new ModelRepository<>(store, AfkTimeModel.TABLE_PREFIX, AfkTimeModel.FACTORY);
+        particleStore = new YamlDataStore(new File(dataFolder, "particle_choices.yml"));
+        particleRepo = new ModelRepository<>(particleStore, ParticleChoiceModel.TABLE_PREFIX, ParticleChoiceModel.FACTORY);
     }
 
     @Override
@@ -76,8 +81,35 @@ public class YamlStorage implements StorageRepository {
     }
 
     @Override
+    public String getPlayerParticle(UUID player) {
+        if (player == null || particleRepo == null) return null;
+        try {
+            return particleRepo.find(player.toString())
+                    .map(ParticleChoiceModel::getEffect)
+                    .filter(effect -> !effect.isEmpty())
+                    .orElse(null);
+        } catch (Exception e) {
+            Registry.get().getLogger().warning("YAML particle read failed: " + e.getMessage());
+            return null;
+        }
+    }
+
+    @Override
+    public void savePlayerParticle(UUID player, String effectId) {
+        if (player == null || effectId == null || particleRepo == null) return;
+        final ParticleChoiceModel model = new ParticleChoiceModel(player.toString());
+        model.setEffect(effectId);
+        try {
+            particleRepo.save(model);
+        } catch (Exception e) {
+            Registry.get().getLogger().warning("YAML particle save failed: " + e.getMessage());
+        }
+    }
+
+    @Override
     public void saveAll() throws Exception {
         try {
+            if (particleStore != null) particleStore.flush();
             store.flush();
         } catch (IOException e) {
             throw new IOException("Failed to save afk_times.yml", e);
@@ -87,6 +119,7 @@ public class YamlStorage implements StorageRepository {
     @Override
     public void shutdown() {
         try {
+            if (particleStore != null) particleStore.flush();
             store.flush();
         } catch (Exception e) {
             Registry.get().getLogger().warning("Failed to flush YAML storage on shutdown: " + e.getMessage());

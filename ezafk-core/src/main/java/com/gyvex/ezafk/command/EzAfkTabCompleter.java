@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 public class EzAfkTabCompleter implements TabCompleter {
     private static final List<String> MAIN_COMMANDS = Arrays.asList(
-        "reload", "gui", "toggle", "bypass", "info", "time", "top", "zone"
+        "reload", "gui", "toggle", "bypass", "info", "time", "top", "zone", "particles"
     );
 
     private static final List<String> ZONE_COMMANDS = Arrays.asList(

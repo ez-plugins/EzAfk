@@ -86,6 +86,12 @@ Tab completion is provided for all three argument depths.
   - `/afk time` (self)
   - `/afk time Notch` (other)
 
+## /afk particles
+
+- **Description:** Open the AFK particle selector GUI. Locked effects are shown but cannot be selected. See [AFK Particles](features/particles).
+- **Permission:** `ezafk.particles` (default: everyone)
+- **Usage:** `/afk particles`
+
 ## /afk top
 
 - **Description:** Show the AFK leaderboard (top 10 by total AFK time).

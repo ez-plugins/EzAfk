@@ -13,6 +13,7 @@ EzAfk is a powerful and flexible AFK (Away From Keyboard) management plugin for 
 - Automatic AFK detection and management
 - AFK kick warnings and configurable actions
 - GUI for AFK player overview and actions
+- Player-selectable, permission-gated AFK particle effects (`/afk particles`)
 - AFK zones with economy rewards, countdown notifications (EzCountdown), and entry/exit messages
 - Persistent bypass whitelist and blacklist (`bypass-lists.yml`)
 - Integration with Economy, Tab, PlaceholderAPI, WorldGuard, and more
@@ -29,6 +30,7 @@ EzAfk is a powerful and flexible AFK (Away From Keyboard) management plugin for 
 ## Configuration
 - `config.yml`: Main plugin settings
 - `gui.yml`: GUI layout and options
+- `particles.yml`: Selectable AFK particle effects, permissions and priorities
 - `mysql.yml`: Database connection settings
 - `messages/`: Language files for plugin messages
 
@@ -50,6 +52,7 @@ Refer to these documents for setup, customization, and advanced usage.
 - `/afk` — Toggle your AFK status
 - `/afk reload` — Reload configuration
 - `/afk gui` — Open AFK player overview GUI
+- `/afk particles` — Choose your AFK particle effect
 - `/afk toggle <player>` — Toggle AFK for another player
 - `/afk bypass whitelist <add|remove|list> [player]` — Add/remove/list players on the persistent bypass whitelist
 - `/afk bypass blacklist <add|remove|list> [player]` — Add/remove/list players on the persistent bypass blacklist

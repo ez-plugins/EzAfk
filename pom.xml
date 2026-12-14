@@ -73,6 +73,29 @@
 
     <profiles>
         <!--
+            Runs the pure-Java unit tests (no server/MockBukkit needed) with:
+              mvn test -Dunit.tests
+        -->
+        <profile>
+            <id>unit-tests</id>
+            <activation>
+                <property>
+                    <name>unit.tests</name>
+                </property>
+            </activation>
+            <properties>
+                <maven.test.skip>false</maven.test.skip>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>org.junit.jupiter</groupId>
+                    <artifactId>junit-jupiter</artifactId>
+                    <version>5.11.4</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <!--
             Activated automatically when -Dmockbukkit.version=<ver> is passed (e.g. in CI).
             Kept separate because MockBukkit is a locally-built artifact not available in
             any public Maven repository; including it in the default dependency set would

@@ -41,6 +41,12 @@ afk:
     # Spawns particles and plays sounds when a player goes/returns from AFK.
     # Cherry Leaves particles are only available on MC 1.20+; they are silently skipped on older versions.
     enabled: true
+    # Effect id (from particles.yml) played for everyone who has permission for it, unless the
+    # player picked their own via /afk particles. "classic" is the original animation.
+    default-particle: classic
+    # Let players choose their own effect with /afk particles (permission: ezafk.particles).
+    # Set to false to always use default-particle for everyone.
+    player-selectable: true
   # Prevent players from bypassing AFK
   anti:
     # Toggle the infinite water flow protection

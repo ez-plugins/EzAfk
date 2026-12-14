@@ -26,6 +26,7 @@ This page lists all permission nodes, their defaults, and which feature each one
 | `ezafk.time.others` | View another player's AFK time | OP |
 | `ezafk.time.reset` | Reset a player's total AFK time | OP |
 | `ezafk.top` | View the AFK leaderboard | OP |
+| `ezafk.particles` | Choose your AFK particle effect with `/afk particles` | `true` |
 | `ezafk.economy.bypass` | Bypass economy AFK costs | OP |
 | `ezafk.zone.list` | List AFK zones and view zone players | OP |
 | `ezafk.zone.manage` | Create and remove AFK zones | OP |

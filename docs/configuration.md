@@ -29,6 +29,8 @@ See [AFK Detection](features/afk-detection) for a full walkthrough of these opti
 - `title.enabled`: (bool) Show a title message when a player goes AFK.
 - `hide-screen.enabled`: (bool) Apply blindness effect to AFK players to hide their screen. Default: `false`.
 - `animation.enabled`: (bool) Enable AFK animation effects (particles + sounds). Default: `true`.
+- `animation.default-particle`: (string) Effect id from `particles.yml` played for players who have not chosen one. Default: `classic` (the original animation).
+- `animation.player-selectable`: (bool) Let players choose their own effect with `/afk particles`. Default: `true`. See [AFK Particles](features/particles).
   > Cherry Leaves particles require MC 1.20+; they are silently skipped on 1.19.x.
 - `storage.flush-interval-seconds`: (int) How often (in seconds) AFK time is saved to disk.
 - `anti`:
@@ -96,6 +98,12 @@ See [AFK Kick](features/afk-kick) and [AFK Kick Warnings](afk-kick-warnings) for
   - `true`: Always enable integration (requires Simple Voice Chat plugin)
   - `false`: Always disable integration
   - `auto`: Enable only if Simple Voice Chat plugin is detected
+
+---
+
+## particles.yml
+
+Defines the selectable AFK particle effects (display name, particle type, permission, priority). See [AFK Particles](features/particles).
 
 ---
 

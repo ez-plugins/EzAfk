@@ -8,7 +8,7 @@ commands:
   ezafk:
     description: "Manage AFK states and EzAfk configuration"
     aliases: ["afk", "ea", "afktime", "afktop", "afkzone"]
-    usage: "/afk [reload|gui|toggle <player>|bypass <player>|info <player>|time [player]|top]"
+    usage: "/afk [reload|gui|particles|toggle <player>|bypass <player>|info <player>|time [player]|top]"
 permissions:
   ezafk.reload:
     description: "Allows reloading the EzAfk configuration"
@@ -28,6 +28,9 @@ permissions:
   ezafk.gui.actions:
     description: "Allows using player actions in the AFK GUI"
     default: op
+  ezafk.particles:
+    description: "Allows choosing your AFK particle effect via /afk particles"
+    default: true
   ezafk.toggle:
     description: "Allows toggling other players' AFK state"
     default: op

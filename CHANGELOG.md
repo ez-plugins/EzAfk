@@ -10,6 +10,18 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 
 ## [Unreleased]
 
+### Added
+
+- Configurable, player-selectable AFK particles (#30). New `particles.yml` defines
+  effects with a display name, particle type, permission and GUI priority; players pick
+  an unlocked effect with `/afk particles` (permission `ezafk.particles`). Locked effects
+  are shown as locked. Choices are persisted in the configured storage backend (YAML,
+  SQLite or MySQL) and applied on `/afk reload`.
+- `afk.animation.default-particle` and `afk.animation.player-selectable` in `config.yml`.
+  The default is the `classic` effect, which keeps the previous animation unchanged.
+- `particles.*` messages in all shipped languages.
+- Pure-Java unit tests, runnable with `mvn test -Dunit.tests`.
+
 ---
 
 ## [3.1.1] - 2026-07-06

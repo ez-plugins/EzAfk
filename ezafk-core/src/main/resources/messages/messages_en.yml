@@ -107,3 +107,14 @@ afkzone:
     success: "&aReset reward counts for %player%."
     zone:
       success: "&aReset reward counts for %player% in zone %zone%."
+particles:
+  player-only: "&cOnly players can use this command."
+  no-permission: "&cYou don't have permission to choose AFK particles."
+  disabled: "&cChoosing AFK particles is disabled on this server."
+  selected: "&aYour AFK particle effect is now &e%effect%&a."
+  locked: "&cYou haven't unlocked the %effect% effect."
+  gui:
+    title: "&8AFK Particles"
+    locked: "&cLocked"
+    selected: "&aSelected"
+    click-to-select: "&eClick to select"
