@@ -55,6 +55,15 @@ afk:
     # Detects upward push from soul-sand bubble columns. Requires MC 1.13+ (BUBBLE_COLUMN material).
     # Available from the minimum supported version.
     bubble-column: false
+    # Ignore walking back and forth, circling or bouncing around cells the player already visited
+    # recently (AFK pens, walk-loops, machines pushing the player). Revisiting known cells only
+    # counts as activity for the grace period (seconds) after the player last entered a new area.
+    repetitive-movement: false
+    repetitive-movement-grace: 30
+    # Ignore interactions repeated with a bit-identical view direction (auto-clickers, macros).
+    # Rotating the view even slightly resets the streak.
+    repetitive-input: false
+    repetitive-input-threshold: 30
     # When true, bypass attempts silently mark the player as AFK instead of alerting them.
     flag-only: false
   sound:
