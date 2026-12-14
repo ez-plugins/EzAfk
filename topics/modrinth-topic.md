@@ -1,17 +1,20 @@
-# EzAfk
+# EzAfk: AFK Minecraft Plugin for Paper, Spigot, Bukkit & Purpur
 
-**Keep AFK management simple.**
+**The simple AFK plugin for Minecraft servers.**
 
-EzAfk is a modern, lightweight AFK management plugin for Paper and Spigot servers.
-It automates AFK detection, rewards or charges players based on idle state, gives staff
-a real-time overview panel, and integrates with the tools you already run, all without
-sacrificing performance.
+EzAfk is a modern, lightweight **AFK Minecraft plugin** for Paper, Spigot, Bukkit and Purpur servers.
+It detects AFK players automatically, kicks idle players, rewards or charges players while AFK,
+gives staff a real-time AFK overview panel, and integrates with the tools you already run
+(Vault, PlaceholderAPI, WorldGuard, TAB), all without sacrificing performance.
 
-> **v3.1.1** · Minecraft 1.21+ · Java 21+ · Paper / Spigot / Bukkit / Purpur
+Looking for an **AFK plugin** with an AFK kick, AFK zones, anti-AFK bypass protection and an
+AFK leaderboard? EzAfk covers all of it in a single download.
+
+> **v3.2.0** · Minecraft 1.21+ · Java 21+ · Paper / Spigot / Bukkit / Purpur
 
 ---
 
-## Feature Highlights
+## AFK Plugin Features
 
 | Feature | Summary |
 |---------|---------|
@@ -19,6 +22,7 @@ sacrificing performance.
 | **Anti-Bypass** | Block infinite water flow, vehicle riding, and bubble column tricks from resetting idle timers |
 | **AFK Kick** | Kick idle players after a configurable period, optionally only when the server is full |
 | **Kick Warnings** | Multi-stage countdown messages (chat and/or title) at custom intervals before the kick fires |
+| **AFK Particles** | Player-selectable AFK particle effects via `/afk particles`, fully configurable in `particles.yml` with per-effect permissions (unlock them as ranks or shop perks) |
 | **Staff GUI** | `/afk gui` panel showing all AFK players with one-click kick, message, teleport, and custom command buttons |
 | **AFK Zones** | Cuboid regions where players earn rewards (economy, commands, or items) for being AFK |
 | **Economy Costs** | Charge a one-time entry fee and/or a recurring fee while AFK via any Vault economy plugin |
@@ -27,6 +31,25 @@ sacrificing performance.
 | **Multi-language** | EN, ES, NL, RU, ZH, DE, fully overridable per server |
 | **Storage backends** | YAML (default), SQLite, or MySQL |
 | **Simple Voice Chat** | Play a custom MP3 sound when a player goes AFK |
+
+---
+
+## Frequently Asked Questions
+
+**What is the best AFK plugin for a Minecraft server?**
+EzAfk is a free AFK Minecraft plugin with automatic AFK detection, AFK kick, AFK zones, economy support and a staff GUI. It runs on Paper, Spigot, Bukkit and Purpur 1.21+.
+
+**How do I kick AFK players in Minecraft?**
+Enable `kick.enabled` in `config.yml` and set `kick.timeout`. Optionally use `kick.enabledWhenFull` to only kick idle players when the server is full.
+
+**Can EzAfk stop AFK farms and anti-AFK tricks?**
+Yes. The anti-bypass options block infinite water flow, vehicle and bubble column tricks from resetting the idle timer.
+
+**Can players choose their own AFK particles?**
+Yes. Players run `/afk particles` to pick an unlocked effect. Define effects (hearts, flames, music notes, stardust and more) in `particles.yml` and lock them behind permissions such as `ezafk.particle.hearts`.
+
+**Can I reward players for being AFK?**
+Yes. Create an AFK zone with `/afk zone add <name>` and give out economy, command or item rewards.
 
 ---
 
@@ -47,6 +70,7 @@ sacrificing performance.
 | `/afk` | Toggle your own AFK status | (none) |
 | `/afk reload` | Reload all configuration files | `ezafk.reload` |
 | `/afk gui` | Open the AFK staff overview panel | `ezafk.gui` |
+| `/afk particles` | Choose your AFK particle effect | `ezafk.particles` |
 | `/afk toggle <player>` | Force a player's AFK state | `ezafk.toggle` |
 | `/afk bypass whitelist <add\|remove\|list> [player]` | Manage the persistent bypass whitelist | `ezafk.bypass.manage` |
 | `/afk bypass blacklist <add\|remove\|list> [player]` | Manage the persistent bypass blacklist | `ezafk.bypass.manage` |
@@ -77,6 +101,8 @@ Aliases: `/ezafk`, `/ea`, `/afktime`, `/afktop`
 | `ezafk.gui` | OP | Open the staff GUI |
 | `ezafk.gui.view-active` | OP | View non-AFK players in the GUI |
 | `ezafk.gui.actions` | OP | Use action buttons in the GUI |
+| `ezafk.particles` | **all** | Open the AFK particle selector |
+| `ezafk.particle.<id>` | OP | Use a specific particle effect (as set in `particles.yml`) |
 | `ezafk.time` | **all** | View own AFK time |
 | `ezafk.time.others` | OP | View another player's AFK time |
 | `ezafk.time.reset` | OP | Reset a player's AFK time |
@@ -117,6 +143,7 @@ EzAfk's settings are spread across focused files for clarity:
 ```text
 config.yml    AFK detection, kick, anti-bypass, economy, integrations
 gui.yml       Staff GUI layout and action buttons
+particles.yml AFK particle effects, permissions and GUI order
 zones.yml     AFK zone definitions with coordinates and rewards
 mysql.yml     Database connection (only when storage.type: mysql)
 messages/     Language files: en.yml, es.yml, nl.yml, ru.yml, zh.yml, de.yml
@@ -131,6 +158,10 @@ afk:
     enabled: true          # announce AFK in chat
   title:
     enabled: true          # show title to the AFK player
+  animation:
+    enabled: true          # particles and sounds when going AFK
+    default-particle: classic   # effect id from particles.yml
+    player-selectable: true     # let players pick via /afk particles
   anti:
     infinite-waterflow: false
     infinite-vehicle: false
