@@ -8,6 +8,26 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 
 ---
 
+## [3.3.1]
+
+### Fixed
+
+- WorldEdit selections now include the full blocks at both corners of an AFK zone.
+- Explicit zone coordinates take precedence over saved positions and WorldEdit selections.
+- Zone creation rejects duplicate names, incomplete coordinates and positions in different worlds.
+- WorldEdit selection is skipped when the integration is disabled or unavailable.
+- Staff AFK toggle messages now display the target player's name correctly.
+- Removed duplicate permission declarations.
+
+### Changed
+
+- EzAfk now targets Java 17 bytecode. Continue using the Java version required by your Minecraft server.
+- Updated the Modrinth and Spigot listings with setup guidance and real in-game screenshots.
+
+### Maintenance
+
+- CI uses a pinned MockBukkit release and restores JaCoCo coverage collection.
+
 ## [3.3.0] - 2026-12-14
 
 Stronger AFK bypass protection. Two new opt-in detectors catch the most common
