@@ -8,6 +8,9 @@ permissions:
   contents: read
   id-token: write
 
+env:
+  MOCKBUKKIT_VERSION: '4.115.0'
+
 jobs:
   unit-tests:
     name: Unit tests
@@ -23,13 +26,6 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-
-      - name: Build and install MockBukkit (minecraft/v26 HEAD)
-        run: |
-          git clone --depth=1 --branch minecraft/v26 https://github.com/MockBukkit/MockBukkit.git /tmp/MockBukkit
-          MBVER="dev-$(git -C /tmp/MockBukkit rev-parse --short HEAD)"
-          echo "MOCKBUKKIT_VERSION=$MBVER" >> "$GITHUB_ENV"
-          cd /tmp/MockBukkit && ./gradlew publishToMavenLocal -xtest -xjavadoc
 
       - name: Run unit tests
         run: mvn -B -ntp -pl ezafk-core -am -Dmockbukkit.version="$MOCKBUKKIT_VERSION" org.jacoco:jacoco-maven-plugin:0.8.14:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.14:report
@@ -57,13 +53,6 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-
-      - name: Build and install MockBukkit (minecraft/v26 HEAD)
-        run: |
-          git clone --depth=1 --branch minecraft/v26 https://github.com/MockBukkit/MockBukkit.git /tmp/MockBukkit
-          MBVER="dev-$(git -C /tmp/MockBukkit rev-parse --short HEAD)"
-          echo "MOCKBUKKIT_VERSION=$MBVER" >> "$GITHUB_ENV"
-          cd /tmp/MockBukkit && ./gradlew publishToMavenLocal -xtest -xjavadoc
 
       - name: Run feature tests
         run: mvn -B -ntp -pl ezafk-core -am -Dtest=*FeatureTest -Dmockbukkit.version="$MOCKBUKKIT_VERSION" org.jacoco:jacoco-maven-plugin:0.8.14:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.14:report -Dsurefire.failIfNoSpecifiedTests=false

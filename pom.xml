@@ -10,6 +10,7 @@
     <packaging>pom</packaging>
 
     <properties>
+        <argLine></argLine>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <adventure.scope>provided</adventure.scope>
         <maven.compiler.release>17</maven.compiler.release>
@@ -97,9 +98,8 @@
         </profile>
         <!--
             Activated automatically when -Dmockbukkit.version=<ver> is passed (e.g. in CI).
-            Kept separate because MockBukkit is a locally-built artifact not available in
-            any public Maven repository; including it in the default dependency set would
-            break 'mvn package' on machines that have not pre-built MockBukkit.
+            Kept separate so ordinary builds do not need the MockBukkit test dependencies.
+            Example: mvn test -Dmockbukkit.version=4.115.0
         -->
         <profile>
             <id>with-mockbukkit</id>
