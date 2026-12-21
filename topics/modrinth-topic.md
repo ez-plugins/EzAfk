@@ -1,5 +1,3 @@
-# EzAfk
-
 Manage idle players on your Minecraft server with configurable AFK detection, staff tools and reward zones.
 
 ![EzAfk staff actions](https://raw.githubusercontent.com/ez-plugins/EzAfk/v3.x/topics/images/staff-actions.png)
