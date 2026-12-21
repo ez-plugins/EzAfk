@@ -22,12 +22,6 @@ permissions:
   ezafk.gui.actions:
     description: "Allows using player actions in the AFK GUI"
     default: op
-  ezafk.gui.view-active:
-    description: "Allows viewing active (online) players in the AFK GUI"
-    default: op
-  ezafk.gui.actions:
-    description: "Allows using player actions in the AFK GUI"
-    default: op
   ezafk.particles:
     description: "Allows choosing your AFK particle effect via /afk particles"
     default: true

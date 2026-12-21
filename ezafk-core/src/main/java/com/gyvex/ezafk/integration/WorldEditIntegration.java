@@ -69,6 +69,9 @@ public class WorldEditIntegration extends Integration {
      * Returns [min, max] Locations or null.
      */
     public static Location[] getSelectionLocations(EzAfk plugin, Player p) {
+        if (!plugin.getConfig().getBoolean("integration.worldedit", true)) return null;
+        org.bukkit.plugin.Plugin worldEdit = plugin.getServer().getPluginManager().getPlugin("WorldEdit");
+        if (worldEdit == null || !worldEdit.isEnabled()) return null;
         // If a helper class was previously detected and cached, try it first.
         if (cachedHelperClass != null) {
             try {
