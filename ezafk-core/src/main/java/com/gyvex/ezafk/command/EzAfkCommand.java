@@ -200,13 +200,13 @@ public class EzAfkCommand implements CommandExecutor {
 
         switch (result) {
             case NOW_AFK:
-                MessageManager.sendMessage(sender, "command.toggle.now-afk", "&a%player% is now AFK.", Map.of("player", target.getName()));
+                MessageManager.sendMessage(sender, "command.toggle.now-afk", "&a%target% is now AFK.", Map.of("target", target.getName(), "player", target.getName()));
                 if (initiatedByTarget) {
                     MessageManager.sendMessage(target, "command.toggle.self-now-afk", "&aYou are now AFK.");
                 }
                 break;
             case NO_LONGER_AFK:
-                MessageManager.sendMessage(sender, "command.toggle.no-longer-afk", "&a%player% is no longer AFK.", Map.of("player", target.getName()));
+                MessageManager.sendMessage(sender, "command.toggle.no-longer-afk", "&a%target% is no longer AFK.", Map.of("target", target.getName(), "player", target.getName()));
                 if (initiatedByTarget) {
                     MessageManager.sendMessage(target, "command.toggle.self-no-longer-afk", "&aYou are no longer AFK.");
                 }

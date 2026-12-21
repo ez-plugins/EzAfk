@@ -110,12 +110,17 @@ public class AfkZoneCommand {
                     MessageManager.sendMessage(sender, "afkzone.add.player-only", "&cOnly players can create AFK zones.");
                     return;
                 }
-                if (args.length < 3) {
-                    MessageManager.sendMessage(sender, "command.usage", "&cUsage: /afkzone add <name>");
+                if (args.length != 3 && args.length != 9) {
+                    MessageManager.sendMessage(sender, "command.usage", "&cUsage: /afk zone add <name> [x1 y1 z1 x2 y2 z2]");
                     return;
                 }
                 String name = args[2];
                 Player p = (Player) sender;
+                if (Registry.get().getZonesConfig().getMapList("regions").stream()
+                        .anyMatch(existing -> name.equalsIgnoreCase(String.valueOf(existing.get("name"))))) {
+                    MessageManager.sendMessage(sender, "afkzone.add.duplicate", "&cA zone with that name already exists.");
+                    return;
+                }
                 java.util.Map<String, Object> region = new java.util.HashMap<>();
                 region.put("name", name);
 
@@ -123,7 +128,8 @@ public class AfkZoneCommand {
                 org.bukkit.Location minLoc = null;
                 org.bukkit.Location maxLoc = null;
                 boolean usedSelection = false;
-                org.bukkit.Location[] sel = WorldEditIntegration.getSelectionLocations(plugin, p);
+                org.bukkit.Location[] sel = args.length == 3
+                        ? WorldEditIntegration.getSelectionLocations(plugin, p) : null;
                 if (sel != null && sel.length == 2) {
                     minLoc = sel[0];
                     maxLoc = sel[1];
@@ -134,10 +140,7 @@ public class AfkZoneCommand {
                     java.util.UUID pu = p.getUniqueId();
                     org.bukkit.Location p1 = ZoneCache.zonePos1.get(pu);
                     org.bukkit.Location p2 = ZoneCache.zonePos2.get(pu);
-                    if (p1 != null && p2 != null) {
-                        minLoc = new org.bukkit.Location(p1.getWorld(), Math.min(p1.getX(), p2.getX()), Math.min(p1.getY(), p2.getY()), Math.min(p1.getZ(), p2.getZ()));
-                        maxLoc = new org.bukkit.Location(p1.getWorld(), Math.max(p1.getX(), p2.getX()), Math.max(p1.getY(), p2.getY()), Math.max(p1.getZ(), p2.getZ()));
-                    } else if (args.length >= 9) {
+                    if (args.length >= 9) {
                         try {
                             double ax1 = Double.parseDouble(args[3]);
                             double ay1 = Double.parseDouble(args[4]);
@@ -145,12 +148,23 @@ public class AfkZoneCommand {
                             double ax2 = Double.parseDouble(args[6]);
                             double ay2 = Double.parseDouble(args[7]);
                             double az2 = Double.parseDouble(args[8]);
+                            if (!Double.isFinite(ax1) || !Double.isFinite(ay1) || !Double.isFinite(az1)
+                                    || !Double.isFinite(ax2) || !Double.isFinite(ay2) || !Double.isFinite(az2)) {
+                                throw new NumberFormatException();
+                            }
                             minLoc = new org.bukkit.Location(p.getWorld(), Math.min(ax1, ax2), Math.min(ay1, ay2), Math.min(az1, az2));
                             maxLoc = new org.bukkit.Location(p.getWorld(), Math.max(ax1, ax2), Math.max(ay1, ay2), Math.max(az1, az2));
                         } catch (NumberFormatException ex) {
                             MessageManager.sendMessage(sender, "afkzone.add.coords-invalid", "&cInvalid coordinates provided. Use numbers.");
                             return;
                         }
+                    } else if (p1 != null && p2 != null) {
+                        if (p1.getWorld() == null || !p1.getWorld().equals(p2.getWorld())) {
+                            MessageManager.sendMessage(sender, "afkzone.add.world-mismatch", "&cBoth positions must be in the same world.");
+                            return;
+                        }
+                        minLoc = new org.bukkit.Location(p1.getWorld(), Math.min(p1.getX(), p2.getX()), Math.min(p1.getY(), p2.getY()), Math.min(p1.getZ(), p2.getZ()));
+                        maxLoc = new org.bukkit.Location(p1.getWorld(), Math.max(p1.getX(), p2.getX()), Math.max(p1.getY(), p2.getY()), Math.max(p1.getZ(), p2.getZ()));
                     } else {
                         MessageManager.sendMessage(sender, "afkzone.add.selection-missing", "&cNo WorldEdit selection found - please select a region or provide explicit coordinates, or set pos1/pos2.");
                         return;
@@ -185,8 +199,7 @@ public class AfkZoneCommand {
                 Registry.get().reloadZonesConfig();
                 AfkZoneManager.load(plugin);
                 // clear stored pos1/pos2 for this player if present
-                ZoneCache.zonePos1.remove(p.getUniqueId());
-                ZoneCache.zonePos2.remove(p.getUniqueId());
+                ZoneCache.clearPositions(p.getUniqueId());
                 MessageManager.sendMessage(sender, "afkzone.add.success", "&aAFK zone %name% added at your location.", Map.of("name", name));
                 return;
             case "remove":

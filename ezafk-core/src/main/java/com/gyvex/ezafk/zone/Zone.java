@@ -71,12 +71,14 @@ public final class Zone {
 
     public boolean contains(Player player) {
         if (!player.getWorld().getName().equals(this.world)) return false;
-        double x = player.getLocation().getX();
-        double y = player.getLocation().getY();
-        double z = player.getLocation().getZ();
+        org.bukkit.Location location = player.getLocation();
+        return containsBlock(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+    }
 
-        return x >= minX && x <= maxX
-                && y >= minY && y <= maxY
-                && z >= minZ && z <= maxZ;
+    // WorldEdit selections include the entire blocks at both corners.
+    boolean containsBlock(int x, int y, int z) {
+        return x >= Math.floor(minX) && x <= Math.floor(maxX)
+                && y >= Math.floor(minY) && y <= Math.floor(maxY)
+                && z >= Math.floor(minZ) && z <= Math.floor(maxZ);
     }
 }
