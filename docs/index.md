@@ -1,8 +1,8 @@
 ---
 layout: home
-title: EzAfk
+title: AFK Plugin for Minecraft Servers
 nav_order: 1
-description: "Powerful AFK management for Minecraft servers"
+description: "Free AFK plugin for Paper, Spigot and Purpur: AFK pool rewards, AFK zones, auto-AFK, AFK kick and anti-AFK bypass."
 permalink: /
 ---
 
@@ -15,6 +15,8 @@ permalink: /
 
 **EzAfk** is a powerful and flexible AFK management plugin for Spigot, Bukkit, Paper, and Purpur servers.
 It provides advanced AFK detection, player management, and deep integration with popular plugins and server systems.
+
+**Start here:** [How to set up an AFK pool with rewards](guides/afk-pool-rewards)
 
 ---
 

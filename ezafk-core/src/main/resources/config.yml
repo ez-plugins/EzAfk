@@ -24,6 +24,12 @@ afk:
   # By default OP players have this permission.
   bypass:
     enabled: true
+  # Let the night be skipped without AFK players having to sleep.
+  ignore-sleeping: false
+  # Text shown above AFK players. Minecraft 1.19.4+, not on Folia.
+  hologram:
+    enabled: false
+    text: "&7AFK"
   broadcast:
     # Enable broadcast message to all online players when player is AFK
     enabled: true
@@ -174,7 +180,19 @@ kick:
     # Messages are configurable in messages.yml under kick.warning
     # Warnings are only sent once per interval per AFK session.
     # If a player returns from AFK or is kicked, the warning state resets.
+discord:
+  webhook:
+    # Post AFK events to a Discord channel. Keep the URL private: anyone who has it can post.
+    enabled: false
+    url: ""
+    # %player% is the player name. Leave a message empty to skip that event.
+    messages:
+      afk: "**%player%** is now AFK"
+      return: "**%player%** is no longer AFK"
+      kick: "**%player%** was kicked for being AFK"
 integration:
+  # Adds the LuckPerms context ezafk:afk=true|false. Skipped when LuckPerms is not installed.
+  luckperms: true
   # https://dev.bukkit.org/projects/worldguard
   # Automatically skipped when WorldGuard is not installed.
   # Enable WorldEdit integration. When true, EzAfk will attempt to read

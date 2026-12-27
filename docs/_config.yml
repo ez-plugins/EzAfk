@@ -2,9 +2,7 @@ remote_theme: just-the-docs/just-the-docs
 
 title: EzAfk
 description: >-
-  A powerful and flexible AFK management plugin for Minecraft servers.
-  Supports automatic AFK detection, kick warnings, GUI, multi-language,
-  MySQL, and integrations with Economy, PlaceholderAPI, WorldGuard, and more.
+  Free AFK plugin for Paper, Spigot and Purpur: AFK pool rewards, AFK zones, auto-AFK, AFK kick and anti-AFK bypass.
 
 url: "https://ez-plugins.github.io"
 baseurl: "/EzAfk"
@@ -57,6 +55,7 @@ kramdown:
 plugins:
   - jekyll-remote-theme
   - jekyll-seo-tag
+  - jekyll-sitemap
 
 # ── Build exclusions ──────────────────────────────────────────────────────────
 exclude:

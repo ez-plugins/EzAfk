@@ -8,6 +8,30 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- AFK zones can pay several rewards per interval, each with its own chance (`reward.rewards`).
+- Per-IP reward limit per zone (`reward.max-per-ip`).
+- Reward multipliers by permission (`reward.multipliers`).
+- AFK players can be ignored for sleeping (`afk.ignore-sleeping`).
+- Holograms above AFK players (`afk.hologram`, Minecraft 1.19.4+, not on Folia).
+- LuckPerms context `ezafk:afk`.
+- Discord webhook messages for AFK, return and kick (`discord.webhook`).
+- bStats charts for storage type, language, zones, reward types and enabled features.
+
+### Fixed
+
+- The global `defaults.reward` section in `zones.yml` is now applied. It was previously ignored, so
+  check your values there before updating.
+- AFK zones are loaded when the server starts. Before, they did nothing until `/afk reload` or a zone
+  command.
+- Item rewards larger than one stack are no longer cut off at 64.
+- The bStats TAB chart only counts servers that have TAB enabled. It counted every server before.
+
+---
+
 ## [3.3.1]
 
 ### Fixed
@@ -147,7 +171,7 @@ missing, both detectors stay off.
 
 - **Bypass whitelist and blacklist** - Two persistent lists (stored in
   `bypass-lists.yml`) let admins fine-tune who bypasses AFK detection:
-  - **Whitelist** — players that *always* bypass, regardless of the
+  - **Whitelist**: players that *always* bypass, regardless of the
     `afk.bypass.enabled` config flag or whether they hold the `ezafk.bypass`
     permission.
   - **Blacklist** - players that are *never* allowed to bypass, even when they
@@ -166,7 +190,7 @@ missing, both detectors stay off.
 - **AFK zone reward countdowns via EzCountdown** - When
   [EzCountdown](https://github.com/ez-plugins/EzCountdown) is installed,
   players in AFK zones see a live countdown to their next reward (action bar,
-  title, boss bar, scoreboard, or dialog — configurable per zone). The countdown
+  title, boss bar, scoreboard, or dialog, configurable per zone). The countdown
   resets automatically after each payout.
 - **Global zone reward defaults** - A top-level `defaults.reward` block in
   `zones.yml` lets you configure economy reward amount, interval, and
@@ -186,14 +210,14 @@ missing, both detectors stay off.
 
 ### Fixed
 
-- Duplicate `reward:` YAML key under `afkzone:` in `messages.yml` — the second
+- Duplicate `reward:` YAML key under `afkzone:` in `messages.yml`; the second
   block (`failed:`) was silently overwriting the first (`granted.*`), making all
   reward granted messages fall back to their hardcoded defaults.
 
 
   [EzCountdown](https://github.com/ez-plugins/EzCountdown) plugin. Detected
   automatically when present (`integration.ezcountdown: auto`).
-- **Configurable kick-warning display types** — `kick.warnings.displays` accepts
+- **Configurable kick-warning display types**: `kick.warnings.displays` accepts
   a list of display types: `CHAT`, `TITLE`, `ACTION_BAR`, `BOSS_BAR`. Multiple
   types can be active at once (e.g. `[ACTION_BAR, BOSS_BAR]`). When the list is
   empty the legacy `kick.warnings.mode` value is used for backward compatibility.

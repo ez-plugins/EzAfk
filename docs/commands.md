@@ -51,9 +51,9 @@ EzAfk has two bypass mechanisms under the same command prefix:
   `ezafk.bypass` permission.
 - **Permission:** `ezafk.bypass.manage`
 - **Usage:**
-  - `/afk bypass whitelist add Steve` — add Steve to the whitelist
-  - `/afk bypass whitelist remove Steve` — remove Steve from the whitelist
-  - `/afk bypass whitelist list` — list all whitelisted players
+  - `/afk bypass whitelist add Steve`: add Steve to the whitelist
+  - `/afk bypass whitelist remove Steve`: remove Steve from the whitelist
+  - `/afk bypass whitelist list`: list all whitelisted players
 
 ### /afk bypass blacklist \<add|remove|list\> [\<player\>]
 
@@ -63,9 +63,9 @@ EzAfk has two bypass mechanisms under the same command prefix:
   or fairness). The blacklist takes precedence over the whitelist.
 - **Permission:** `ezafk.bypass.manage`
 - **Usage:**
-  - `/afk bypass blacklist add Steve` — add Steve to the blacklist
-  - `/afk bypass blacklist remove Steve` — remove Steve from the blacklist
-  - `/afk bypass blacklist list` — list all blacklisted players
+  - `/afk bypass blacklist add Steve`: add Steve to the blacklist
+  - `/afk bypass blacklist remove Steve`: remove Steve from the blacklist
+  - `/afk bypass blacklist list`: list all blacklisted players
 
 Both lists are stored in `plugins/EzAfk/bypass-lists.yml` and reloaded on `/afk reload`.
 Tab completion is provided for all three argument depths.

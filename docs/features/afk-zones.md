@@ -102,6 +102,35 @@ regions:
 - **`reward.limit-cooldown-seconds`**: Cooldown in seconds after the limit is
   reached before the counter resets (0 = no cooldown).
 
+### Several Rewards, IP Limit and Multipliers
+
+```yaml
+reward:
+  enabled: true
+  interval-seconds: 300
+  max-per-ip: 1
+  multipliers:
+    - permission: ezafk.reward.vip
+      multiplier: 1.5
+  rewards:
+    - type: economy
+      amount: 5.0
+    - type: command
+      chance: 10
+      command: "crates key give %player% vote 1"
+```
+
+- **`reward.rewards`**: List of rewards that replaces the single `type` / `amount` / `command` /
+  `item` settings. Each entry is rolled separately every interval. `chance` is a percentage and
+  defaults to `100`. An interval where nothing drops still counts towards `limit`.
+- **`reward.max-per-ip`**: Maximum players per IP address earning in the zone at once (`0` =
+  unlimited). Behind a proxy, enable IP forwarding, otherwise all players share one address.
+- **`reward.multipliers`**: The highest multiplier the player has permission for applies to money,
+  item counts and the `%amount%` placeholder of commands. Commands that do not use `%amount%` are
+  not affected.
+
+All three can also be set under `defaults.reward`.
+
 ### Notification Fields
 
 These fields configure a live countdown displayed to the player via

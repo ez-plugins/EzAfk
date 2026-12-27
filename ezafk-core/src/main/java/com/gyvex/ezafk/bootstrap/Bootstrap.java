@@ -10,6 +10,8 @@ import com.gyvex.ezafk.listener.AfkPlayerActionsGUI;
 import com.gyvex.ezafk.listener.AfkPlayerOverviewGUI;
 import com.gyvex.ezafk.gui.ParticleSelectorGui;
 import com.gyvex.ezafk.integration.EconomyIntegration;
+import com.gyvex.ezafk.integration.LuckPermsIntegration;
+import com.gyvex.ezafk.listener.HologramListener;
 import com.gyvex.ezafk.integration.MetricsIntegration;
 import com.gyvex.ezafk.integration.PlaceholderApiIntegration;
 import com.gyvex.ezafk.listener.SimpleVoiceChatAfkListener;
@@ -19,6 +21,7 @@ import com.gyvex.ezafk.integration.VoiceChatIntegration;
 import com.gyvex.ezafk.integration.WorldEditIntegration;
 import com.gyvex.ezafk.integration.WorldGuardIntegration;
 import com.gyvex.ezafk.integration.ezcountdown.EzCountdownIntegration;
+import com.gyvex.ezafk.manager.AfkZoneManager;
 import com.gyvex.ezafk.manager.IntegrationManager;
 import com.gyvex.ezafk.state.AfkState;
 import com.gyvex.ezafk.manager.EconomyManager;
@@ -91,6 +94,11 @@ public class Bootstrap {
             IntegrationManager.addIntegration("ezcountdown", new EzCountdownIntegration());
         }
 
+        if (plugin.getConfig().getBoolean("integration.luckperms", true)
+                && plugin.getServer().getPluginManager().getPlugin("LuckPerms") != null) {
+            IntegrationManager.addIntegration("luckperms", new LuckPermsIntegration());
+        }
+
         IntegrationManager.load();
 
         String storageType = plugin.getConfig().getString("storage.type", "yaml").trim().toLowerCase();
@@ -99,6 +107,7 @@ public class Bootstrap {
         AfkTimeManager.load(plugin);
         BypassListManager.load(plugin);
         Registry.get().reloadParticles();
+        AfkZoneManager.load(plugin);
 
         if (plugin.getConfig().getBoolean("economy.enabled", false)) {
             economyServiceListener = new EconomyServiceListener();
@@ -115,6 +124,7 @@ public class Bootstrap {
         registerListener(new AfkPlayerActionsGUI());
         registerListener(new ParticleSelectorGui());
         registerListener(new PlayerQuitListener());
+        registerListener(new HologramListener());
 
         // Register Simple Voice Chat AFK listener
         if (enableVoicechatIntegration) {
@@ -161,6 +171,7 @@ public class Bootstrap {
         }
 
         AfkState.restoreAllDisplayNames();
+        Registry.get().getPresenceManager().shutdown();
 
         AfkState.afkPlayers.clear();
         AfkState.clearBypass();

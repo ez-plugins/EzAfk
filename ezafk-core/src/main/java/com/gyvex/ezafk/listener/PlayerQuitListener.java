@@ -21,6 +21,7 @@ public class PlayerQuitListener implements Listener {
         Player player = event.getPlayer();
 
         UUID playerId = player.getUniqueId();
+        Registry.get().getPresenceManager().clear(player);
         if (Registry.get().getParticleManager() != null) {
             Registry.get().getParticleManager().forget(playerId);
         }

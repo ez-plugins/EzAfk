@@ -11,18 +11,24 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import com.gyvex.ezafk.zone.RewardEntry;
+import com.gyvex.ezafk.zone.RewardRules;
 import com.gyvex.ezafk.zone.Zone;
-import net.milkbowl.vault.economy.Economy;
 
+import java.net.InetSocketAddress;
 import java.text.DecimalFormat;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 
 public final class AfkZoneRewardManager {
     private static final Map<UUID, Map<String, RewardState>> states = new HashMap<>();
+
+    private static final Set<UUID> ipNotified = new HashSet<>();
 
     private AfkZoneRewardManager() {}
 
@@ -44,7 +50,8 @@ public final class AfkZoneRewardManager {
             if (player == null) continue;
 
             Zone zone = AfkZoneManager.getZoneForPlayer(player);
-            if (zone == null || !zone.rewardEnabled || zone.rewardIntervalSeconds <= 0 || zone.rewardAmount <= 0.0) {
+            if (zone == null || !zone.rewardEnabled || zone.rewardIntervalSeconds <= 0
+                    || (zone.rewards.isEmpty() && zone.rewardAmount <= 0.0)) {
                 // Player left the zone (or rewards are off here): stop every countdown and drop all state.
                 stopAllZoneCountdowns(playerId);
                 continue;
@@ -61,7 +68,18 @@ public final class AfkZoneRewardManager {
             RewardState rs = playerStates.get(zone.name);
 
             if (rs == null) {
+                String ip = addressOf(player);
+                if (isIpLimitReached(zone, ip)) {
+                    if (ipNotified.add(playerId)) {
+                        Map<String, String> ph = new HashMap<>();
+                        ph.put("zone", zone.name);
+                        MessageManager.sendMessage(player, "afkzone.reward.ip-limit",
+                                "&cToo many players from your connection are already earning rewards in %zone%.", ph);
+                    }
+                    continue;
+                }
                 rs = new RewardState(now + zone.rewardIntervalSeconds * 1000L, 0, 0, 0L);
+                rs.ip = ip;
                 playerStates.put(zone.name, rs);
                 // Start initial countdown to first reward
                 startZoneCountdown(player, zone);
@@ -131,86 +149,9 @@ public final class AfkZoneRewardManager {
                 continue;
             }
 
-            // Try to grant rewards (economy deposit)
-            Economy econ = null;
-            if (IntegrationManager.hasIntegration("economy")) {
-                try {
-                    Integration integration = (Integration) IntegrationManager.getIntegration("economy");
-                    if (integration instanceof EconomyIntegration) {
-                        econ = ((EconomyIntegration) integration).getEconomy();
-                    }
-                } catch (Throwable ignored) {}
-            }
-
-            boolean grantSuccess = false;
-            String grantFailReason = null;
-            String rewardType = zone.rewardType == null ? "economy" : zone.rewardType.toLowerCase();
-            double grantedAmount = 0.0;
-
-            if ("economy".equals(rewardType)) {
-                double totalAmount = zone.rewardAmount * toGrant;
-                if (econ != null) {
-                    try {
-                        net.milkbowl.vault.economy.EconomyResponse resp = econ.depositPlayer(player, totalAmount);
-                        grantSuccess = resp.transactionSuccess();
-                        if (grantSuccess) {
-                            grantedAmount = totalAmount;
-                        } else {
-                            grantFailReason = resp.errorMessage == null ? "transaction-failed" : "transaction-failed: " + resp.errorMessage;
-                        }
-                    } catch (Throwable ex) {
-                        grantSuccess = false;
-                        grantFailReason = "exception: " + ex.getClass().getSimpleName();
-                    }
-                } else {
-                    plugin.getLogger().log(Level.FINE, "No economy provider available for AFK zone rewards (zone=" + zone.name + ")");
-                    grantSuccess = false;
-                    grantFailReason = "no-economy-provider";
-                }
-                if (grantSuccess) {
-                    plugin.getLogger().log(Level.FINE, "Granted AFK zone economy reward to " + player.getName() + " zone=" + zone.name + " amount=" + grantedAmount + " (" + toGrant + ")");
-                }
-            } else if ("command".equals(rewardType)) {
-                // Execute configured command as console, replacing %player% and %amount%
-                if (zone.rewardCommand != null && !zone.rewardCommand.isBlank()) {
-                    for (int i = 0; i < toGrant; i++) {
-                        String cmd = zone.rewardCommand.replace("%player%", player.getName());
-                        cmd = cmd.replace("%amount%", String.valueOf(zone.rewardAmount));
-                        try {
-                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
-                        } catch (Throwable ex) {
-                            plugin.getLogger().log(Level.FINE, "Failed to execute AFK zone command reward: " + cmd);
-                        }
-                    }
-                    grantSuccess = true;
-                    plugin.getLogger().log(Level.FINE, "Executed AFK zone command reward for " + player.getName() + " zone=" + zone.name + " (" + toGrant + ")");
-                }
-            } else if ("item".equals(rewardType)) {
-                if (zone.rewardItemMaterial != null && !zone.rewardItemMaterial.isBlank()) {
-                    try {
-                        Material mat = Material.matchMaterial(zone.rewardItemMaterial);
-                        if (mat != null) {
-                            int totalItems = zone.rewardItemAmount * toGrant;
-                            ItemStack stack = new ItemStack(mat, Math.max(1, Math.min(64, totalItems)));
-                            Map<Integer, ItemStack> leftover = player.getInventory().addItem(stack);
-                            // If leftover, drop on ground
-                            if (!leftover.isEmpty()) {
-                                for (ItemStack s : leftover.values()) {
-                                    player.getWorld().dropItemNaturally(player.getLocation(), s);
-                                }
-                            }
-                            grantSuccess = true;
-                            plugin.getLogger().log(Level.FINE, "Granted AFK zone item reward to " + player.getName() + " zone=" + zone.name + " item=" + zone.rewardItemMaterial + " count=" + totalItems);
-                        } else {
-                            plugin.getLogger().log(Level.FINE, "Invalid material for AFK zone item reward: " + zone.rewardItemMaterial);
-                        }
-                    } catch (Throwable ex) {
-                        plugin.getLogger().log(Level.FINE, "Failed to grant AFK zone item reward: " + ex.getMessage());
-                    }
-                }
-            } else {
-                plugin.getLogger().log(Level.FINE, "Unknown reward type for AFK zone: " + rewardType);
-            }
+            GrantResult result = grantRewards(plugin, player, zone, toGrant);
+            boolean grantSuccess = result.success();
+            String grantFailReason = result.failReason();
 
             if (grantSuccess) {
                 rs.stackCount += toGrant;
@@ -218,7 +159,7 @@ public final class AfkZoneRewardManager {
                 rs.nextScheduled = now + intervalMs;
 
                 // Track session stats
-                ZoneRewardStatsManager.recordGrant(playerId, zone.name, toGrant, grantedAmount);
+                ZoneRewardStatsManager.recordGrant(playerId, zone.name, toGrant, result.economyAmount());
 
                 // If grant count reached limit, start cooldown and notify
                 if (zone.rewardLimit > 0 && rs.grantCount >= zone.rewardLimit) {
@@ -232,28 +173,6 @@ public final class AfkZoneRewardManager {
                         ph.put("time_remaining", formatDurationMillis(Math.max(0, rs.limitCooldownUntil - now)));
                         MessageManager.sendMessage(player, "afkzone.reward.limit.reached", "&cYou already reached the %reward_limit% for %reward_name%, come back in %time_remaining%.", ph);
                     } catch (Throwable ignored) {}
-                }
-
-                // Send localized player message about the reward
-                try {
-                    Map<String, String> placeholders = new HashMap<>();
-                    placeholders.put("zone", zone.name == null || zone.name.isEmpty() ? "" : zone.name);
-                    if ("economy".equals(rewardType)) {
-                        DecimalFormat df = new DecimalFormat("0.##");
-                        String formatted = df.format(grantedAmount);
-                        placeholders.put("amount", formatted);
-                        MessageManager.sendMessage(player, "afkzone.reward.granted.economy", "&aYou received %amount% for staying AFK in %zone%.", placeholders);
-                    } else if ("command".equals(rewardType)) {
-                        placeholders.put("amount", String.valueOf(zone.rewardAmount));
-                        MessageManager.sendMessage(player, "afkzone.reward.granted.command", "&aYou received a command reward for staying AFK in %zone%.", placeholders);
-                    } else if ("item".equals(rewardType)) {
-                        placeholders.put("item", zone.rewardItemMaterial == null ? "" : zone.rewardItemMaterial);
-                        placeholders.put("count", String.valueOf(zone.rewardItemAmount * toGrant));
-                        MessageManager.sendMessage(player, "afkzone.reward.granted.item", "&aYou received %count%x %item% for staying AFK in %zone%.", placeholders);
-                    } else {
-                        MessageManager.sendMessage(player, "afkzone.reward.granted", "&aYou received a reward for staying AFK in %zone%.", placeholders);
-                    }
-                } catch (Throwable ignored) {
                 }
 
                 // Restart EzCountdown zone reward countdown so the player sees
@@ -274,6 +193,138 @@ public final class AfkZoneRewardManager {
             }
         }
     }
+
+    /** Rolls and pays every reward of the zone for {@code intervals} elapsed intervals. */
+    private static GrantResult grantRewards(EzAfk plugin, Player player, Zone zone, int intervals) {
+        double multiplier = RewardRules.multiplierFor(zone.multipliers, player::hasPermission);
+        boolean attempted = false;
+        boolean succeeded = false;
+        boolean commandPaid = false;
+        double economyTotal = 0.0;
+        String failReason = null;
+
+        for (RewardEntry entry : zone.effectiveRewards()) {
+            int hits = RewardRules.rollHits(entry.chance(), intervals,
+                    () -> ThreadLocalRandom.current().nextDouble());
+            if (hits == 0) continue;
+            attempted = true;
+            switch (entry.type()) {
+                case "economy" -> {
+                    double total = entry.amount() * hits * multiplier;
+                    String error = deposit(player, total);
+                    if (error == null) {
+                        economyTotal += total;
+                        succeeded = true;
+                    } else {
+                        failReason = error;
+                    }
+                }
+                case "command" -> {
+                    if (runCommand(plugin, player, entry, hits, multiplier)) {
+                        succeeded = true;
+                        commandPaid = true;
+                    }
+                }
+                case "item" -> {
+                    int count = giveItems(plugin, player, entry, hits, multiplier);
+                    if (count > 0) {
+                        succeeded = true;
+                        Map<String, String> ph = new HashMap<>();
+                        ph.put("zone", zone.name);
+                        ph.put("item", entry.itemMaterial());
+                        ph.put("count", String.valueOf(count));
+                        MessageManager.sendMessage(player, "afkzone.reward.granted.item",
+                                "&aYou received %count%x %item% for staying AFK in %zone%.", ph);
+                    }
+                }
+                default -> plugin.getLogger().log(Level.FINE, "Unknown reward type for AFK zone: " + entry.type());
+            }
+        }
+
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("zone", zone.name);
+        if (economyTotal > 0) {
+            placeholders.put("amount", new DecimalFormat("0.##").format(economyTotal));
+            MessageManager.sendMessage(player, "afkzone.reward.granted.economy",
+                    "&aYou received %amount% for staying AFK in %zone%.", placeholders);
+        }
+        if (commandPaid) {
+            MessageManager.sendMessage(player, "afkzone.reward.granted.command",
+                    "&aYou received a command reward for staying AFK in %zone%.", placeholders);
+        }
+        // An interval where no chance roll hit still counts as used.
+        return new GrantResult(succeeded || !attempted, economyTotal, failReason);
+    }
+
+    /** Returns null on success, otherwise the reason the deposit failed. */
+    private static String deposit(Player player, double amount) {
+        if (!IntegrationManager.hasIntegration("economy")
+                || !(IntegrationManager.getIntegration("economy") instanceof EconomyIntegration integration)
+                || integration.getEconomy() == null) {
+            return "no-economy-provider";
+        }
+        try {
+            net.milkbowl.vault.economy.EconomyResponse response = integration.getEconomy().depositPlayer(player, amount);
+            return response.transactionSuccess() ? null : "transaction-failed: " + response.errorMessage;
+        } catch (Throwable ex) {
+            return "exception: " + ex.getClass().getSimpleName();
+        }
+    }
+
+    private static boolean runCommand(EzAfk plugin, Player player, RewardEntry entry, int times, double multiplier) {
+        if (entry.command() == null || entry.command().isBlank()) return false;
+        String command = entry.command()
+                .replace("%player%", player.getName())
+                .replace("%amount%", String.valueOf(entry.amount() * multiplier));
+        for (int i = 0; i < times; i++) {
+            try {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+            } catch (Throwable ex) {
+                plugin.getLogger().log(Level.FINE, "Failed to execute AFK zone command reward: " + command);
+            }
+        }
+        return true;
+    }
+
+    /** Returns the number of items handed out, or 0 when the reward is misconfigured. */
+    private static int giveItems(EzAfk plugin, Player player, RewardEntry entry, int times, double multiplier) {
+        Material material = entry.itemMaterial() == null ? null : Material.matchMaterial(entry.itemMaterial());
+        if (material == null) {
+            plugin.getLogger().log(Level.FINE, "Invalid material for AFK zone item reward: " + entry.itemMaterial());
+            return 0;
+        }
+        int total = (int) Math.max(1, Math.round(entry.itemAmount() * times * multiplier));
+        try {
+            int remaining = total;
+            while (remaining > 0) {
+                int size = Math.min(remaining, Math.max(1, material.getMaxStackSize()));
+                for (ItemStack leftover : player.getInventory().addItem(new ItemStack(material, size)).values()) {
+                    player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+                }
+                remaining -= size;
+            }
+            return total;
+        } catch (Throwable ex) {
+            plugin.getLogger().log(Level.FINE, "Failed to grant AFK zone item reward: " + ex.getMessage());
+            return 0;
+        }
+    }
+
+    private static String addressOf(Player player) {
+        InetSocketAddress address = player.getAddress();
+        return address == null || address.getAddress() == null ? null : address.getAddress().getHostAddress();
+    }
+
+    private static boolean isIpLimitReached(Zone zone, String ip) {
+        if (zone.rewardMaxPerIp <= 0 || ip == null) return false;
+        long holders = states.values().stream()
+                .map(byZone -> byZone.get(zone.name))
+                .filter(state -> state != null && ip.equals(state.ip))
+                .count();
+        return holders >= zone.rewardMaxPerIp;
+    }
+
+    private record GrantResult(boolean success, double economyAmount, String failReason) {}
 
     /**
      * Starts (or restarts) the EzCountdown zone-reward countdown for the given
@@ -320,6 +371,7 @@ public final class AfkZoneRewardManager {
             stopAllZoneCountdowns(id);
         }
         states.clear();
+        ipNotified.clear();
     }
 
 
@@ -329,6 +381,7 @@ public final class AfkZoneRewardManager {
      */
     public static void stopAllZoneCountdowns(UUID playerId) {
         states.remove(playerId);
+        if (!AfkState.afkPlayers.contains(playerId)) ipNotified.remove(playerId);
         if (!IntegrationManager.hasIntegration("ezcountdown")) return;
         try {
             Integration raw = IntegrationManager.getIntegration("ezcountdown");
@@ -342,6 +395,7 @@ public final class AfkZoneRewardManager {
         int stackCount;
         int grantCount;
         long limitCooldownUntil;
+        String ip;
 
         RewardState(long nextScheduled, int stackCount, int grantCount, long limitCooldownUntil) {
             this.nextScheduled = nextScheduled;

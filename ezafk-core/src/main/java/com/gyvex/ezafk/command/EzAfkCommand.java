@@ -121,6 +121,8 @@ public class EzAfkCommand implements CommandExecutor {
         }
 
         Registry.get().getConfigManager().loadConfig();
+        // Holograms and sleep flags are reapplied with the new settings the next time a player goes AFK.
+        Registry.get().getPresenceManager().shutdown();
         // Stop zone countdowns and clear reward state; it is rebuilt on the next reward tick.
         com.gyvex.ezafk.manager.AfkZoneRewardManager.reset();
         IntegrationManager.unload();
