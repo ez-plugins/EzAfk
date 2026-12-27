@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
 
 /** Optional side effects of being AFK: sleeping, hologram, LuckPerms context and Discord. */
 public class AfkPresenceManager {
@@ -22,9 +23,17 @@ public class AfkPresenceManager {
     private final DiscordNotifier discord = new DiscordNotifier();
     private final Map<UUID, Runnable> holograms = new HashMap<>();
     private final Set<UUID> sleepIgnored = new HashSet<>();
+    private final Set<UUID> visiblyAfk = new HashSet<>();
+    private final BiFunction<Player, String, Runnable> hologramFactory;
 
     public AfkPresenceManager(EzAfk plugin) {
+        // A lambda, so the hologram class is only loaded on servers that show one.
+        this(plugin, (player, text) -> HologramCompat.show(player, text));
+    }
+
+    AfkPresenceManager(EzAfk plugin, BiFunction<Player, String, Runnable> hologramFactory) {
         this.plugin = plugin;
+        this.hologramFactory = hologramFactory;
     }
 
     /** @param visible false for silent flags, which must not reveal anything to players */
@@ -32,11 +41,8 @@ public class AfkPresenceManager {
         updateContext(player);
         if (!visible) return;
 
-        if (plugin.getConfig().getBoolean("afk.ignore-sleeping", false) && !player.isSleepingIgnored()) {
-            player.setSleepingIgnored(true);
-            sleepIgnored.add(player.getUniqueId());
-        }
-        showHologram(player);
+        visiblyAfk.add(player.getUniqueId());
+        apply(player);
         notifyDiscord("afk", player);
     }
 
@@ -52,9 +58,19 @@ public class AfkPresenceManager {
 
     /** Undoes everything applied to the player's entity. Safe to call repeatedly. */
     public void clear(Player player) {
+        visiblyAfk.remove(player.getUniqueId());
         removeHologram(player.getUniqueId());
         if (sleepIgnored.remove(player.getUniqueId())) {
             player.setSleepingIgnored(false);
+        }
+    }
+
+    /** Applies changed settings to the players who are already AFK. */
+    public void reload() {
+        restoreAll();
+        for (UUID playerId : visiblyAfk) {
+            Player player = plugin.getServer().getPlayer(playerId);
+            if (player != null) apply(player);
         }
     }
 
@@ -64,6 +80,19 @@ public class AfkPresenceManager {
     }
 
     public void shutdown() {
+        restoreAll();
+        visiblyAfk.clear();
+    }
+
+    private void apply(Player player) {
+        if (plugin.getConfig().getBoolean("afk.ignore-sleeping", false) && !player.isSleepingIgnored()) {
+            player.setSleepingIgnored(true);
+            sleepIgnored.add(player.getUniqueId());
+        }
+        showHologram(player);
+    }
+
+    private void restoreAll() {
         new HashSet<>(holograms.keySet()).forEach(this::removeHologram);
         for (UUID playerId : sleepIgnored) {
             Player player = plugin.getServer().getPlayer(playerId);
@@ -82,7 +111,7 @@ public class AfkPresenceManager {
 
         removeHologram(player.getUniqueId());
         holograms.put(player.getUniqueId(),
-                HologramCompat.show(player, plugin.getConfig().getString("afk.hologram.text", "&7AFK")));
+                hologramFactory.apply(player, plugin.getConfig().getString("afk.hologram.text", "&7AFK")));
     }
 
     private void updateContext(Player player) {
