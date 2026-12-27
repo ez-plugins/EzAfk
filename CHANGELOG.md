@@ -8,7 +8,11 @@ Release tags use the `v` prefix (e.g. `v3.0.0`).
 
 ---
 
-## [Unreleased]
+## [3.4.0] - 2026-12-27
+
+Better AFK pools: several chance-based rewards per zone, a per-IP limit and permission multipliers,
+plus optional sleep ignore, holograms, a LuckPerms context and Discord messages. Existing
+`config.yml` and `zones.yml` files are not rewritten, so add the new settings yourself.
 
 ### Added
 

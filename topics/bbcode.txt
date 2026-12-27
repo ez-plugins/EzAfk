@@ -9,6 +9,9 @@ EzAfk is a free, open-source AFK plugin for Paper, Spigot, Purpur, Bukkit and Fo
 [SIZE=5][B]AFK plugin features[/B][/SIZE]
 [LIST]
 [*][B]AFK zones[/B]: Create cuboids from WorldEdit selections, saved positions or coordinates. Configure economy, command or item rewards in zones.yml.
+[*][B]Better AFK pool rewards[/B]: Several rewards per zone, each with its own chance, a per-IP limit against alt farming and multipliers for donor ranks.
+[*][B]Sleep and holograms[/B]: Optionally skip the night without AFK players, and show text above them.
+[*][B]LuckPerms and Discord[/B]: Use the ezafk:afk context and post AFK, return and kick messages to a webhook.
 [*][B]Anti-AFK bypass[/B]: Optionally detect water and vehicle AFK machines, walking loops and auto-clickers.
 [*][B]AFK detection[/B]: Configure inactivity timeouts, announcements, titles and visual effects.
 [*][B]Staff tools[/B]: Open /afk gui to review players and access configured actions.
