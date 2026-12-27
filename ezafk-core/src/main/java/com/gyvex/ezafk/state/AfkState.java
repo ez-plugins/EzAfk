@@ -22,9 +22,11 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AfkState {
-    public static Set<UUID> afkPlayers = new HashSet<>();
+    // Concurrent because LuckPerms reads AFK state from other threads.
+    public static Set<UUID> afkPlayers = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, String> originalDisplayNames = new HashMap<>();
     private static final Map<UUID, Long> afkStartTimes = new HashMap<>();
     private static final Map<UUID, AfkStatusDetails> afkStatusDetails = new HashMap<>();
@@ -149,6 +151,8 @@ public class AfkState {
             }
         }
 
+        Registry.get().getPresenceManager().onAfk(player, mode == AfkActivationMode.STANDARD);
+
         if (Registry.get() != null && Registry.get().getStorageRepository() != null) {
             try {
                 Registry.get().getStorageRepository().savePlayerAfkTime(playerId, LastActiveState.getLastActive(player));
@@ -186,6 +190,7 @@ public class AfkState {
         clearAfkStart(playerId);
 
         restoreDisplayName(playerId);
+        Registry.get().getPresenceManager().onReturn(player, mode == AfkActivationMode.STANDARD);
 
         if (mode == AfkActivationMode.STANDARD && plugin.getConfig().getBoolean("afk.hide-screen.enabled")) {
             player.removePotionEffect(PotionEffectType.BLINDNESS);

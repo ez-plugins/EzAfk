@@ -72,6 +72,24 @@ See [Economy Costs](features/economy-costs) for a full walkthrough of these opti
 - `cost.recurring.require-funds`: (bool) If true, player is removed from AFK if they can't pay.
 - `cost.recurring.kick-on-fail`: (bool) If true, removes AFK state on failed optional charge.
 
+### Sleeping and holograms
+
+- `afk.ignore-sleeping`: (bool) Skip the night without AFK players having to sleep.
+- `afk.hologram.enabled`: (bool) Show text above AFK players. Needs Minecraft 1.19.4+ and is not
+  available on Folia. Hidden players (spectator, invisible, vanished) get no hologram. A hologram is
+  removed when the player teleports or dies.
+- `afk.hologram.text`: (string) The text, with `&` colour codes.
+
+### discord
+
+- `discord.webhook.enabled`: (bool) Post AFK events to Discord.
+- `discord.webhook.url`: (string) Webhook URL. Keep it private.
+- `discord.webhook.messages.afk` / `return` / `kick`: (string) Message per event. `%player%` is the
+  player name. An empty message skips the event. Mentions are always disabled.
+
+Discord limits how fast a webhook can post, so messages can be dropped when many players change
+state at once.
+
 ### kick
 
 See [AFK Kick](features/afk-kick) and [AFK Kick Warnings](afk-kick-warnings) for full walkthroughs.
@@ -90,6 +108,7 @@ See [AFK Kick](features/afk-kick) and [AFK Kick Warnings](afk-kick-warnings) for
 
 - `worldguard`: (bool) Enable WorldGuard integration.
 - `tab`: (bool) Enable TAB plugin integration.
+- `luckperms`: (bool) Add the LuckPerms context `ezafk:afk` with value `true` or `false`.
 - `playtime.enabled`: (bool) Enable Playtime plugin integration.
 - `playtime.placeholder`: (string) Placeholder for total playtime in seconds.
 - `spigot.check-for-update`: (bool) Check for plugin updates on startup.

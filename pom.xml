@@ -6,13 +6,14 @@
 
     <groupId>com.gyvex</groupId>
     <artifactId>ezafk-parent</artifactId>
-    <version>3.3.1</version>
+    <version>3.4.0</version>
     <packaging>pom</packaging>
 
     <properties>
         <argLine></argLine>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <adventure.scope>provided</adventure.scope>
+        <adventure.version>5.2.0</adventure.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven.surefire.plugin.version>3.5.5</maven.surefire.plugin.version>
         <paper.version>26.4.build.67-alpha</paper.version>
@@ -95,6 +96,21 @@
                     <scope>test</scope>
                 </dependency>
             </dependencies>
+            <!-- Tests that boot a mock server (*ServerTest) need the MockBukkit profile. -->
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <testExcludes>
+                                <testExclude>**/*ServerTest.java</testExclude>
+                                <testExclude>**/support/**</testExclude>
+                            </testExcludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
         <!--
             Activated automatically when -Dmockbukkit.version=<ver> is passed (e.g. in CI).
@@ -111,6 +127,10 @@
             <properties>
                 <!-- Re-enable test compilation and execution when MockBukkit is present. -->
                 <maven.test.skip>false</maven.test.skip>
+                <!-- MockBukkit only runs against the Paper version it was built for, and the
+                     Adventure version that Paper ships. -->
+                <paper.version>26.1.2.build.74-stable</paper.version>
+                <adventure.version>4.26.1</adventure.version>
             </properties>
             <dependencies>
                 <dependency>

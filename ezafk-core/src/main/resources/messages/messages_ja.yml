@@ -83,6 +83,7 @@ kick:
 
 afkzone:
   reward:
+    ip-limit: "&cあなたの接続からは、すでに多くのプレイヤーが %zone% で報酬を獲得しています。"
     granted:
       economy: "&a%zone% に滞在して %amount% を受け取りました。"
       command: "&a%zone% に滞在してコマンド報酬を受け取りました。"

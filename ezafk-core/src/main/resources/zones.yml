@@ -29,6 +29,14 @@ defaults:
     amount: 1.0
     # Default reward type: economy | command | item
     type: economy
+    # Maximum players per IP address that can earn in one zone (0 = unlimited).
+    # Behind a proxy, enable IP forwarding first or everyone shares one address.
+    max-per-ip: 0
+    # Reward multipliers by permission; the highest one a player has applies to
+    # money, item counts and the %amount% placeholder of commands.
+    # multipliers:
+    #   - permission: ezafk.reward.vip
+    #     multiplier: 1.5
     # ── EzCountdown notification defaults ───────────────────────────────────
     # When EzCountdown is installed, a live countdown is shown to the player
     # ticking down to their next reward.  Requires the EzCountdown integration
@@ -79,6 +87,32 @@ defaults:
 #       displays: [ACTION_BAR, BOSS_BAR]
 #       message: "&6Earn &e%amount% &6in &e{seconds}s &6at &a%zone%!"
 #       duration: 0  # 0 = use interval-seconds
+
+# Example with several rewards. Each one is rolled separately every interval.
+# A "rewards" list replaces the single type/amount/command/item settings.
+# - name: pool
+#   world: world
+#   x1: 400
+#   y1: 50
+#   z1: 400
+#   x2: 410
+#   y2: 60
+#   z2: 410
+#   reward:
+#     enabled: true
+#     interval-seconds: 300
+#     max-per-ip: 1
+#     rewards:
+#       - type: economy
+#         amount: 5.0
+#       - type: command
+#         chance: 10
+#         command: "crates key give %player% vote 1"
+#       - type: item
+#         chance: 1
+#         item:
+#           material: DIAMOND
+#           amount: 1
 
 # Example command reward:
 # - name: bonus

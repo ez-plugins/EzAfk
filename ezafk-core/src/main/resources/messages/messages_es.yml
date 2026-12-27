@@ -73,6 +73,7 @@ kick:
 
 afkzone:
   reward:
+    ip-limit: "&cDemasiados jugadores de tu conexión ya están ganando recompensas en %zone%."
     granted:
       economy: "&aHas recibido %amount% por permanecer AFK en %zone%."
       command: "&aHas recibido una recompensa por comando por permanecer AFK en %zone%."

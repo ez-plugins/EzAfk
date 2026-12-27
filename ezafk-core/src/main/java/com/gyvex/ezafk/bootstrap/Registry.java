@@ -4,6 +4,7 @@ import com.gyvex.ezafk.EzAfk;
 import com.gyvex.ezafk.compatibility.scheduler.SchedulerAdapter;
 import com.gyvex.ezafk.compatibility.scheduler.SchedulerAdapterFactory;
 import com.gyvex.ezafk.config.ConfigManager;
+import com.gyvex.ezafk.manager.AfkPresenceManager;
 import com.gyvex.ezafk.manager.ParticleManager;
 import com.gyvex.ezafk.repository.StorageFactory;
 import com.gyvex.ezafk.repository.StorageRepository;
@@ -31,6 +32,7 @@ public class Registry {
     private Bootstrap bootstrap = null;
     private StorageRepository storageRepository;
     private ParticleManager particleManager;
+    private AfkPresenceManager presenceManager;
     private SchedulerAdapter scheduler;
     private VersionAdapter versionAdapter;
     private final ArrayList<Listener> registeredListeners = new ArrayList<>();
@@ -60,6 +62,7 @@ public class Registry {
         this.versionAdapter = VersionAdapterFactory.create(plugin, this.logger);
         this.bootstrap = new Bootstrap(plugin);
         this.particleManager = new ParticleManager(this::getStorageRepository, this.logger);
+        this.presenceManager = new AfkPresenceManager(plugin);
         
         try {
             storageRepository = StorageFactory.create();
@@ -102,6 +105,10 @@ public class Registry {
 
     public com.gyvex.ezafk.repository.StorageRepository getStorageRepository() {
         return storageRepository;
+    }
+
+    public AfkPresenceManager getPresenceManager() {
+        return presenceManager;
     }
 
     public ParticleManager getParticleManager() {

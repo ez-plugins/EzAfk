@@ -4,8 +4,10 @@ import com.gyvex.ezafk.EzAfk;
 import com.gyvex.ezafk.bootstrap.Registry;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+import com.gyvex.ezafk.zone.RewardRules;
 import com.gyvex.ezafk.zone.Zone;
 
 import java.util.ArrayList;
@@ -28,25 +30,9 @@ public final class AfkZoneManager {
         // Read global defaults from the top-level "defaults.reward" and
         // "defaults.notification" sections so zone authors can opt-in to
         // sensible behaviour without repeating config per zone.
-        Map<?, ?> defaultsRewardMap = null;
-        Map<?, ?> defaultsNotifMap = null;
-        Object defaultsObj = zonesConfig.get("defaults");
-        if (defaultsObj instanceof Map) {
-            @SuppressWarnings("unchecked")
-            Map<String, Object> defaultsMap = (Map<String, Object>) defaultsObj;
-            Object dr = defaultsMap.get("reward");
-            if (dr instanceof Map) {
-                @SuppressWarnings("unchecked")
-                Map<?, ?> drm = (Map<?, ?>) dr;
-                defaultsRewardMap = drm;
-                Object dn = drm.get("notification");
-                if (dn instanceof Map) {
-                    @SuppressWarnings("unchecked")
-                    Map<?, ?> dnm = (Map<?, ?>) dn;
-                    defaultsNotifMap = dnm;
-                }
-            }
-        }
+        Map<?, ?> defaultsRewardMap = asMap(zonesConfig.get("defaults.reward"));
+        Map<?, ?> defaultsNotifMap = defaultsRewardMap == null
+                ? null : asMap(defaultsRewardMap.get("notification"));
 
         // Default notification values (can be overridden by defaults.reward.notification or per-zone)
         boolean defaultNotifEnabled = true;
@@ -86,6 +72,11 @@ public final class AfkZoneManager {
             if (ty != null) defaultRewardType = String.valueOf(ty);
         }
 
+        Object defaultRewards = defaultsRewardMap == null ? null : defaultsRewardMap.get("rewards");
+        Object defaultMultipliers = defaultsRewardMap == null ? null : defaultsRewardMap.get("multipliers");
+        int defaultMaxPerIp = defaultsRewardMap == null || defaultsRewardMap.get("max-per-ip") == null
+                ? 0 : (int) toDouble(defaultsRewardMap.get("max-per-ip"));
+
         List<?> list = zonesConfig.getList("regions");
         if (list == null) return;
 
@@ -112,6 +103,10 @@ public final class AfkZoneManager {
             int rewardItemAmount = 1;
             int rewardLimit = 0;
             long rewardLimitCooldown = 0L;
+
+            Object rewards = defaultRewards;
+            Object multipliers = defaultMultipliers;
+            int maxPerIp = defaultMaxPerIp;
 
             boolean notifEnabled = defaultNotifEnabled;
             List<String> notifDisplays = new ArrayList<>(defaultNotifDisplays);
@@ -147,6 +142,15 @@ public final class AfkZoneManager {
 
                 rewardLimitCooldown = (long) toDouble(rewardMap.getOrDefault("limit-cooldown-seconds", 0));
 
+                // A zone that describes its own single reward must not inherit the default list.
+                if (rewardMap.containsKey("type") || rewardMap.containsKey("command")
+                        || rewardMap.containsKey("item") || rewardMap.containsKey("amount")) {
+                    rewards = null;
+                }
+                if (rewardMap.containsKey("rewards")) rewards = rewardMap.get("rewards");
+                if (rewardMap.containsKey("multipliers")) multipliers = rewardMap.get("multipliers");
+                if (rewardMap.containsKey("max-per-ip")) maxPerIp = (int) toDouble(rewardMap.get("max-per-ip"));
+
                 // Per-zone notification overrides
                 if (rewardMap.containsKey("notification") && rewardMap.get("notification") instanceof Map) {
                     @SuppressWarnings("unchecked")
@@ -175,9 +179,16 @@ public final class AfkZoneManager {
                     rewardEnabled, rewardInterval, rewardMaxStack, rewardAmount,
                     rewardType, rewardCommand, rewardItemMaterial, rewardItemAmount,
                     rewardLimit, rewardLimitCooldown,
-                    notifEnabled, notifDisplays, notifMessage, notifDuration
+                    notifEnabled, notifDisplays, notifMessage, notifDuration,
+                    RewardRules.parseEntries(rewards), RewardRules.parseMultipliers(multipliers), maxPerIp
             ));
         }
+    }
+
+    // Nested YAML maps are ConfigurationSections at the top level but plain maps inside lists.
+    private static Map<?, ?> asMap(Object o) {
+        if (o instanceof ConfigurationSection section) return section.getValues(false);
+        return o instanceof Map<?, ?> map ? map : null;
     }
 
     private static double toDouble(Object o) {

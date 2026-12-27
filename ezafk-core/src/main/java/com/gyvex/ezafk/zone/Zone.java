@@ -39,12 +39,34 @@ public final class Zone {
      */
     public final int notificationDuration;
 
+    /** Reward list from {@code rewards:}; empty means the single legacy reward above applies. */
+    public final List<RewardEntry> rewards;
+    public final List<PermissionMultiplier> multipliers;
+    /** Maximum rewarded players per IP address in this zone; 0 means unlimited. */
+    public final int rewardMaxPerIp;
+
     public Zone(String name, String world, double minX, double minY, double minZ, double maxX, double maxY, double maxZ,
                 boolean rewardEnabled, long rewardIntervalSeconds, int rewardMaxStack, double rewardAmount,
                 String rewardType, String rewardCommand, String rewardItemMaterial, int rewardItemAmount,
                 int rewardLimit, long rewardLimitCooldownSeconds,
                 boolean notificationEnabled, List<String> notificationDisplays,
                 String notificationMessage, int notificationDuration) {
+        this(name, world, minX, minY, minZ, maxX, maxY, maxZ, rewardEnabled, rewardIntervalSeconds,
+                rewardMaxStack, rewardAmount, rewardType, rewardCommand, rewardItemMaterial, rewardItemAmount,
+                rewardLimit, rewardLimitCooldownSeconds, notificationEnabled, notificationDisplays,
+                notificationMessage, notificationDuration, List.of(), List.of(), 0);
+    }
+
+    public Zone(String name, String world, double minX, double minY, double minZ, double maxX, double maxY, double maxZ,
+                boolean rewardEnabled, long rewardIntervalSeconds, int rewardMaxStack, double rewardAmount,
+                String rewardType, String rewardCommand, String rewardItemMaterial, int rewardItemAmount,
+                int rewardLimit, long rewardLimitCooldownSeconds,
+                boolean notificationEnabled, List<String> notificationDisplays,
+                String notificationMessage, int notificationDuration,
+                List<RewardEntry> rewards, List<PermissionMultiplier> multipliers, int rewardMaxPerIp) {
+        this.rewards = List.copyOf(rewards);
+        this.multipliers = List.copyOf(multipliers);
+        this.rewardMaxPerIp = Math.max(0, rewardMaxPerIp);
         this.name = name == null ? "" : name;
         this.world = world;
         this.minX = minX;
@@ -67,6 +89,12 @@ public final class Zone {
         this.notificationDisplays = notificationDisplays == null ? List.of() : List.copyOf(notificationDisplays);
         this.notificationMessage = notificationMessage == null ? "&7Next reward in &e{seconds}s &7in &a%zone%" : notificationMessage;
         this.notificationDuration = notificationDuration;
+    }
+
+    public List<RewardEntry> effectiveRewards() {
+        if (!rewards.isEmpty()) return rewards;
+        return List.of(new RewardEntry(rewardType.toLowerCase(java.util.Locale.ROOT), 100, rewardAmount,
+                rewardCommand, rewardItemMaterial, rewardItemAmount));
     }
 
     public boolean contains(Player player) {

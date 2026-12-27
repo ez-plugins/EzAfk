@@ -121,6 +121,7 @@ public class EzAfkCommand implements CommandExecutor {
         }
 
         Registry.get().getConfigManager().loadConfig();
+        Registry.get().getPresenceManager().reload();
         // Stop zone countdowns and clear reward state; it is rebuilt on the next reward tick.
         com.gyvex.ezafk.manager.AfkZoneRewardManager.reset();
         IntegrationManager.unload();

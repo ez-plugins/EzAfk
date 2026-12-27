@@ -307,6 +307,7 @@ public class AfkCheckTask extends BukkitRunnable {
         if (message == null) {
             message = "";
         }
+        Registry.get().getPresenceManager().onKick(player);
         PlayerKickCompat.kickPlayer(player, message);
         LastActiveState.lastActive.remove(playerId);
         warnedPlayers.remove(playerId); // Reset warnings after kick

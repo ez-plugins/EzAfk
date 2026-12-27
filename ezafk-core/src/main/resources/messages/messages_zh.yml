@@ -75,6 +75,7 @@ kick:
 
 afkzone:
   reward:
+    ip-limit: "&c与你同一网络的太多玩家已在 %zone% 中获得奖励。"
     granted:
       economy: "&a你因在 %zone% 挂机而获得了 %amount%。"
       command: "&a你因在 %zone% 挂机而获得了一次命令奖励。"
